@@ -10,9 +10,8 @@ import {
   LogOut, 
   RefreshCw, 
   Loader2, 
-  Sparkles, 
-  ShieldCheck,
-  User as UserIcon
+  User as UserIcon,
+  ChevronDown
 } from 'lucide-react';
 
 export default function App() {
@@ -24,6 +23,7 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [targetColumnStatus, setTargetColumnStatus] = useState('wishlist');
   const [toast, setToast] = useState(null);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const showToast = (message, type = 'info') => {
     setToast({ message, type });
@@ -120,7 +120,7 @@ export default function App() {
       )
     );
 
-    // If moved to a different column, sync with Supabase
+    // If moved to a different column, sync with Supabase in background
     if (newStatus !== oldStatus) {
       try {
         const { error } = await supabase
@@ -130,12 +130,12 @@ export default function App() {
 
         if (error) throw error;
 
-        showToast(`Moved application to ${newStatus.toUpperCase()}`, 'success');
+        showToast(`Moved to ${newStatus.toUpperCase()}`, 'success');
       } catch (err) {
         console.error('Failed to update status on server:', err);
         // Rollback state
         setApplications(prevApplications);
-        showToast(`Failed to move card: ${err.message || 'Server error'}. Changes reverted.`, 'error');
+        showToast(`Failed to update status. Reverted changes.`, 'error');
       }
     }
   };
@@ -159,7 +159,7 @@ export default function App() {
 
     if (data) {
       setApplications((prev) => [data, ...prev]);
-      showToast(`Added application at ${data.company_name}!`, 'success');
+      showToast(`Added application for ${data.company_name}!`, 'success');
     }
   };
 
@@ -175,15 +175,15 @@ export default function App() {
         .eq('id', jobId);
 
       if (error) throw error;
-      showToast('Application removed successfully', 'info');
+      showToast('Application deleted', 'info');
     } catch (err) {
       console.error('Failed to delete job:', err);
       setApplications(prevApplications);
-      showToast(`Could not delete application: ${err.message}`, 'error');
+      showToast(`Could not delete: ${err.message}`, 'error');
     }
   };
 
-  // Filter applications by search query in-memory
+  // In-memory search filter
   const filteredApplications = useMemo(() => {
     if (!searchQuery.trim()) return applications;
 
@@ -208,6 +208,7 @@ export default function App() {
       await supabase.auth.signOut();
       setSession(null);
       setApplications([]);
+      setProfileMenuOpen(false);
       showToast('Signed out successfully', 'info');
     } catch (err) {
       showToast(`Sign out error: ${err.message}`, 'error');
@@ -219,12 +220,20 @@ export default function App() {
     setIsAddModalOpen(true);
   };
 
+  // Close profile dropdown when clicking outside
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleDocumentClick = () => setProfileMenuOpen(false);
+    window.addEventListener('click', handleDocumentClick);
+    return () => window.removeEventListener('click', handleDocumentClick);
+  }, [profileMenuOpen]);
+
   // Initial Auth Loading Screen
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
-        <p className="text-sm font-medium tracking-wide">Loading TrackrJob...</p>
+      <div className="min-h-screen w-full bg-[#080B11] flex flex-col items-center justify-center text-slate-400 gap-3">
+        <Loader2 className="w-7 h-7 animate-spin text-blue-500" />
+        <p className="text-xs font-medium tracking-wide">Initializing TrackrJob...</p>
       </div>
     );
   }
@@ -234,8 +243,11 @@ export default function App() {
     return <Auth onAuthSuccess={(newSession) => setSession(newSession)} />;
   }
 
+  const userEmail = session?.user?.email || 'user@example.com';
+  const userInitial = userEmail.charAt(0).toUpperCase();
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen bg-[#080B11] text-slate-100 flex flex-col selection:bg-blue-600 selection:text-white">
       {/* Toast notifications */}
       {toast && (
         <Toast
@@ -245,58 +257,82 @@ export default function App() {
         />
       )}
 
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      {/* Top Linear-style Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#080B11]/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-glow">
-              <Briefcase className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-[0_0_15px_rgba(37,99,235,0.4)]">
+              <Briefcase className="w-4 h-4 text-white" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-lg text-white tracking-tight">
-                  Trackr<span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-indigo-300">Job</span>
-                </span>
-                <span className="text-[10px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded bg-brand-500/10 text-brand-400 border border-brand-500/20">
-                  Pro
-                </span>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-sm text-white tracking-tight">
+                Trackr<span className="text-blue-400">Job</span>
+              </span>
+              <span className="text-[9px] uppercase font-bold tracking-widest px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                PRO
+              </span>
             </div>
           </div>
 
           {/* User Profile & Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {/* Refresh Button */}
             <button
               onClick={fetchApplications}
               disabled={loadingApps}
               title="Refresh applications"
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors disabled:opacity-50"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingApps ? 'animate-spin text-brand-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-blue-400' : ''}`} />
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300">
-              <div className="w-5 h-5 rounded-full bg-brand-600/30 text-brand-300 flex items-center justify-center font-semibold text-[10px]">
-                {session.user.email ? session.user.email.charAt(0).toUpperCase() : <UserIcon className="w-3 h-3" />}
-              </div>
-              <span className="max-w-[160px] truncate text-slate-300">{session.user.email}</span>
+            {/* Clean User Profile Pill with Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setProfileMenuOpen(!profileMenuOpen);
+                }}
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer text-xs"
+              >
+                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-semibold text-[10px] shadow-sm">
+                  {userInitial}
+                </div>
+                <span className="hidden sm:inline text-slate-300 max-w-[130px] truncate text-[11px]">
+                  {userEmail}
+                </span>
+                <ChevronDown className="w-3 h-3 text-slate-400" />
+              </button>
+
+              {/* Profile Dropdown */}
+              {profileMenuOpen && (
+                <div 
+                  className="absolute right-0 mt-2 w-48 rounded-xl bg-[#0E131F] border border-white/[0.08] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="px-3 py-2 border-b border-white/[0.06]">
+                    <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Signed in as</p>
+                    <p className="text-xs text-slate-300 truncate mt-0.5">{userEmail}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition-colors mt-1"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
             </div>
-
-            <button
-              onClick={handleSignOut}
-              title="Sign Out"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
           </div>
         </div>
       </header>
 
       {/* Main Dashboard Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
         {/* Metrics & Filter Bar */}
         <MetricsBar
           applications={applications}
@@ -305,11 +341,11 @@ export default function App() {
           onOpenAddModal={openAddModalWithStatus}
         />
 
-        {/* Loading Indicator for Apps */}
+        {/* Loading Indicator for Applications */}
         {loadingApps && applications.length === 0 ? (
           <div className="py-24 flex flex-col items-center justify-center text-slate-400 gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
-            <p className="text-sm font-medium">Syncing your job applications...</p>
+            <Loader2 className="w-7 h-7 animate-spin text-blue-500" />
+            <p className="text-xs font-medium text-slate-400">Syncing your job pipeline...</p>
           </div>
         ) : (
           /* Kanban Board */

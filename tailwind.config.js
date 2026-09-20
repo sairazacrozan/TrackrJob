@@ -8,6 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        dark: {
+          base: '#080B11',
+          surface: '#0E131F',
+          card: '#121826',
+          border: '#1E2638',
+          subtle: '#171E2E',
+        },
         brand: {
           50: '#eef2ff',
           100: '#e0e7ff',
@@ -26,8 +33,9 @@ export default {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       boxShadow: {
-        glow: '0 0 25px -5px rgba(99, 102, 241, 0.25)',
-        card: '0 4px 20px -2px rgba(0, 0, 0, 0.4)',
+        glow: '0 0 30px -5px rgba(99, 102, 241, 0.25)',
+        card: '0 4px 20px -2px rgba(0, 0, 0, 0.5)',
+        'card-hover': '0 8px 30px -4px rgba(0, 0, 0, 0.6)',
       },
     },
   },
