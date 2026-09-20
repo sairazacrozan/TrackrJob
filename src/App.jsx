@@ -4,6 +4,7 @@ import Auth from './components/Auth';
 import KanbanBoard from './components/KanbanBoard';
 import MetricsBar from './components/MetricsBar';
 import AddJobModal from './components/AddJobModal';
+import UpdatePasswordModal from './components/UpdatePasswordModal';
 import Toast from './components/Toast';
 import { 
   Briefcase, 
@@ -22,6 +23,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [targetColumnStatus, setTargetColumnStatus] = useState('wishlist');
+  const [isRecoveryModalOpen, setIsRecoveryModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -50,9 +52,13 @@ export default function App() {
 
     initializeAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession);
       setAuthLoading(false);
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveryModalOpen(true);
+      }
     });
 
     return () => {
@@ -240,7 +246,23 @@ export default function App() {
 
   // If not logged in, render Auth screen
   if (!session) {
-    return <Auth onAuthSuccess={(newSession) => setSession(newSession)} />;
+    return (
+      <>
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
+        <Auth onAuthSuccess={(newSession) => setSession(newSession)} />
+        <UpdatePasswordModal
+          isOpen={isRecoveryModalOpen}
+          onClose={() => setIsRecoveryModalOpen(false)}
+          onSuccess={() => showToast('Password updated successfully! You can now sign in.', 'success')}
+        />
+      </>
+    );
   }
 
   const userEmail = session?.user?.email || 'user@example.com';
@@ -364,6 +386,13 @@ export default function App() {
         defaultStatus={targetColumnStatus}
         onClose={() => setIsAddModalOpen(false)}
         onAddJob={handleAddJob}
+      />
+
+      {/* Password Recovery / Reset Modal */}
+      <UpdatePasswordModal
+        isOpen={isRecoveryModalOpen}
+        onClose={() => setIsRecoveryModalOpen(false)}
+        onSuccess={() => showToast('Password updated successfully! You are now logged in.', 'success')}
       />
     </div>
   );
