@@ -15,14 +15,14 @@ import {
 
 const FILTER_PILLS = ['All', 'Remote', 'Frontend', 'Backend', 'Fullstack'];
 
-const PASTEL_THEMES = [
-  'bg-indigo-500/15 text-indigo-300 border-indigo-500/20',
-  'bg-emerald-500/15 text-emerald-300 border-emerald-500/20',
-  'bg-amber-500/15 text-amber-300 border-amber-500/20',
-  'bg-sky-500/15 text-sky-300 border-sky-500/20',
-  'bg-violet-500/15 text-violet-300 border-violet-500/20',
-  'bg-pink-500/15 text-pink-300 border-pink-500/20',
-  'bg-teal-500/15 text-teal-300 border-teal-500/20',
+const LIGHT_PASTEL_THEMES = [
+  'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+  'bg-amber-50 text-amber-700 border-amber-200/80',
+  'bg-sky-50 text-sky-700 border-sky-200/80',
+  'bg-violet-50 text-violet-700 border-violet-200/80',
+  'bg-pink-50 text-pink-700 border-pink-200/80',
+  'bg-teal-50 text-teal-700 border-teal-200/80',
 ];
 
 function getCompanyAvatarTheme(name = '') {
@@ -30,8 +30,8 @@ function getCompanyAvatarTheme(name = '') {
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const index = Math.abs(hash) % PASTEL_THEMES.length;
-  return PASTEL_THEMES[index];
+  const index = Math.abs(hash) % LIGHT_PASTEL_THEMES.length;
+  return LIGHT_PASTEL_THEMES[index];
 }
 
 export default function AvailableJobs({
@@ -104,32 +104,32 @@ export default function AvailableJobs({
   return (
     <div className="space-y-6 pb-12 animate-in fade-in duration-200">
       {/* Top Banner & Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-[#0E131F] via-[#111827] to-[#0E131F] border border-white/[0.08] relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-80 h-full bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+      <div className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E9EDF3] shadow-card relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-80 h-full bg-blue-50/50 rounded-full blur-3xl pointer-events-none" />
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative z-10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-2.5">
-              <Sparkles className="w-3 h-3" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#3867E8] text-xs font-semibold mb-2.5">
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Verified Tech Openings</span>
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <h2 className="text-xl font-bold tracking-tight text-[#202938]">
               Explore Available Positions
             </h2>
-            <p className="text-xs text-slate-400 mt-1 max-w-xl">
+            <p className="text-xs text-[#8490A3] mt-1 max-w-xl leading-relaxed">
               Hand-picked opportunities from leading engineering teams. Add them to your Wishlist with one click to kickstart your pipeline.
             </p>
           </div>
 
           {/* Quick Stats Pill */}
-          <div className="flex items-center gap-3 bg-[#090D16]/80 px-4 py-2 rounded-xl border border-white/[0.06] text-xs">
+          <div className="flex items-center gap-4 bg-[#F7F8FA] px-4 py-2.5 rounded-xl border border-[#E9EDF3] text-xs shrink-0">
             <div>
-              <span className="text-slate-500 text-[11px] block">Open Roles</span>
-              <span className="text-white font-semibold">{AVAILABLE_JOBS.length} positions</span>
+              <span className="text-[#8490A3] text-[11px] block font-medium">Curated Openings</span>
+              <span className="text-[#202938] font-bold">{AVAILABLE_JOBS.length} positions</span>
             </div>
-            <div className="w-px h-7 bg-white/[0.08]" />
+            <div className="w-px h-7 bg-[#E9EDF3]" />
             <div>
-              <span className="text-slate-500 text-[11px] block">Added to Board</span>
-              <span className="text-emerald-400 font-semibold">{trackedCount} tracked</span>
+              <span className="text-[#8490A3] text-[11px] block font-medium">Added to Board</span>
+              <span className="text-emerald-600 font-bold">{trackedCount} tracked</span>
             </div>
           </div>
         </div>
@@ -139,18 +139,18 @@ export default function AvailableJobs({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search roles, skills, or companies..."
-            className="w-full pl-9 pr-9 py-2 rounded-xl bg-[#0E131F]/90 border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 text-xs transition-all shadow-inner"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] text-xs transition-all shadow-subtle"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -164,10 +164,10 @@ export default function AvailableJobs({
               key={pill}
               type="button"
               onClick={() => setSelectedPill(pill)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 selectedPill === pill
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-[#0E131F] text-slate-400 hover:text-slate-200 border border-white/[0.06] hover:border-white/[0.12]'
+                  ? 'bg-[#3867E8] text-white shadow-sm'
+                  : 'bg-white text-[#475569] hover:text-[#202938] border border-[#E9EDF3] hover:bg-[#F7F8FA]'
               }`}
             >
               {pill}
@@ -178,22 +178,22 @@ export default function AvailableJobs({
 
       {/* Openings Grid */}
       {filteredJobs.length === 0 ? (
-        <div className="py-20 rounded-2xl border border-dashed border-white/[0.08] text-center p-6 bg-[#0E131F]/40">
-          <Compass className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-300">No positions matched your search</p>
-          <p className="text-xs text-slate-500 mt-1">Try searching for other keywords or reset your filters.</p>
+        <div className="py-20 rounded-2xl border border-dashed border-[#E2E8F0] text-center p-6 bg-white shadow-subtle">
+          <Compass className="w-8 h-8 text-[#8490A3] mx-auto mb-2.5" />
+          <p className="text-sm font-semibold text-[#202938]">No positions matched your search</p>
+          <p className="text-xs text-[#8490A3] mt-1">Try searching for other keywords or reset your filters.</p>
           <button
             onClick={() => {
               setSearchQuery('');
               setSelectedPill('All');
             }}
-            className="mt-3 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs text-slate-300 transition-colors"
+            className="mt-4 px-4 py-2 rounded-xl bg-[#F7F8FA] hover:bg-slate-200/60 border border-[#E9EDF3] text-xs font-medium text-[#202938] transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
           {filteredJobs.map((job) => {
             const tracked = isJobTracked(job);
             const avatarTheme = getCompanyAvatarTheme(job.company_name);
@@ -202,22 +202,22 @@ export default function AvailableJobs({
             return (
               <div
                 key={job.id}
-                className="group relative rounded-xl bg-[#0E131F]/80 hover:bg-[#121826] border border-white/[0.06] hover:border-slate-700 transition-all duration-200 p-4 flex flex-col justify-between hover:shadow-lg hover:-translate-y-0.5"
+                className="group relative rounded-2xl bg-white border border-[#E9EDF3] hover:border-slate-300 shadow-card hover:shadow-card-hover transition-all duration-150 p-5 flex flex-col justify-between"
               >
                 <div>
                   {/* Header Row: Avatar, Title, External Link */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-semibold shrink-0 ${avatarTheme}`}
+                        className={`w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 transition-transform group-hover:scale-105 ${avatarTheme}`}
                       >
                         {job.logo_text || job.company_name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[11px] font-medium text-slate-400 block truncate">
+                        <span className="text-[11px] font-medium text-[#8490A3] block truncate">
                           {job.company_name}
                         </span>
-                        <h3 className="text-xs font-semibold text-slate-100 group-hover:text-white transition-colors truncate">
+                        <h3 className="text-xs font-bold text-[#202938] group-hover:text-[#3867E8] transition-colors truncate">
                           {job.job_title}
                         </h3>
                       </div>
@@ -229,7 +229,7 @@ export default function AvailableJobs({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View Official Posting"
-                        className="p-1 rounded-md text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 transition-colors shrink-0"
+                        className="p-1.5 rounded-lg text-[#8490A3] hover:text-[#3867E8] hover:bg-blue-50 transition-colors shrink-0"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
@@ -237,29 +237,29 @@ export default function AvailableJobs({
                   </div>
 
                   {/* Metadata: Location & Salary */}
-                  <div className="flex flex-wrap items-center gap-1.5 mt-3 text-[11px]">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium">
-                      <DollarSign className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <div className="flex flex-wrap items-center gap-1.5 mt-3.5 text-[11px]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200/70 text-emerald-700 font-medium">
+                      <DollarSign className="w-3 h-3 text-emerald-600 shrink-0" />
                       <span>{job.salary_range}</span>
                     </span>
 
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/60 border border-white/[0.04] text-slate-300">
-                      <MapPin className="w-2.5 h-2.5 text-slate-400 shrink-0" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F7F8FA] border border-[#E9EDF3] text-[#475569]">
+                      <MapPin className="w-2.5 h-2.5 text-[#8490A3] shrink-0" />
                       <span>{job.location}</span>
                     </span>
                   </div>
 
                   {/* Description snippet */}
-                  <p className="mt-3 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                  <p className="mt-3.5 text-xs text-[#475569] line-clamp-2 leading-relaxed">
                     {job.description}
                   </p>
 
                   {/* Tags */}
-                  <div className="flex flex-wrap gap-1 mt-3">
+                  <div className="flex flex-wrap gap-1.5 mt-3.5">
                     {job.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-1.5 py-0.5 rounded text-[10px] bg-white/[0.03] border border-white/[0.04] text-slate-400"
+                        className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F7F8FA] border border-[#E9EDF3] text-[#475569]"
                       >
                         {tag}
                       </span>
@@ -268,10 +268,10 @@ export default function AvailableJobs({
                 </div>
 
                 {/* Footer Action */}
-                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500">Pipeline: Wishlist</span>
+                <div className="mt-5 pt-3.5 border-t border-[#E9EDF3] flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-[#8490A3]">Pipeline: Wishlist</span>
                   {tracked ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
                       <Check className="w-3.5 h-3.5" />
                       <span>Tracked ✓</span>
                     </span>
@@ -280,11 +280,11 @@ export default function AvailableJobs({
                       type="button"
                       disabled={isAdding}
                       onClick={() => handleTrackClick(job)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3867E8] hover:bg-[#2954D1] text-white text-xs font-semibold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                     >
                       {isAdding ? (
                         <>
-                          <Loader2 className="w-3 h-3 animate-spin" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           <span>Adding...</span>
                         </>
                       ) : (

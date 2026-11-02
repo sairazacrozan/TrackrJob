@@ -94,27 +94,28 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-lg rounded-2xl bg-[#0E131F] border border-white/[0.08] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-lg rounded-2xl bg-white border border-[#E9EDF3] shadow-modal overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06] bg-[#0A0E17]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E9EDF3] bg-[#F7F8FA]">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#3867E8]">
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-white tracking-tight">Add Job Application</h2>
-              <p className="text-[11px] text-slate-400">Track a new opportunity in your pipeline</p>
+              <h2 className="text-sm font-semibold text-[#202938] tracking-tight">Add Job Application</h2>
+              <p className="text-xs text-[#8490A3]">Track a new opportunity in your pipeline</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+            className="p-1.5 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-slate-200/50 transition-colors cursor-pointer"
+            aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +124,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
         {/* Modal Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
               {error}
             </div>
           )}
@@ -131,11 +132,11 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
           {/* Row 1: Company & Role */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Company Name *
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
+                Company Name <span className="text-[#3867E8]">*</span>
               </label>
               <div className="relative">
-                <Building className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Building className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
@@ -143,17 +144,17 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
                   value={formData.company_name}
                   onChange={handleChange}
                   placeholder="e.g. Linear, Stripe"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Job Title *
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
+                Job Title <span className="text-[#3867E8]">*</span>
               </label>
               <div className="relative">
-                <Briefcase className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Briefcase className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
@@ -161,44 +162,44 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
                   value={formData.job_title}
                   onChange={handleChange}
                   placeholder="e.g. Product Engineer"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
           </div>
 
-          {/* Row 2: Location & Salary (Clean 2-column layout) */}
+          {/* Row 2: Location & Salary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
                 Location
               </label>
               <div className="relative">
-                <MapPin className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <MapPin className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
                   placeholder="e.g. Remote / NYC"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
                 Salary Range
               </label>
               <div className="relative">
-                <DollarSign className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <DollarSign className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   name="salary_range"
                   value={formData.salary_range}
                   onChange={handleChange}
                   placeholder="e.g. $150k - $180k"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
@@ -207,14 +208,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
           {/* Row 3: Status & Applied Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
                 Pipeline Status
               </label>
               <select
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full px-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs cursor-pointer shadow-subtle"
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -225,17 +226,17 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
                 Applied Date
               </label>
               <div className="relative">
-                <Calendar className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Calendar className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="date"
                   name="applied_date"
                   value={formData.applied_date}
                   onChange={handleChange}
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs [color-scheme:dark]"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
@@ -243,53 +244,53 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
 
           {/* Job URL */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
               Job Posting URL
             </label>
             <div className="relative">
-              <Link2 className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Link2 className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="url"
                 name="job_url"
                 value={formData.job_url}
                 onChange={handleChange}
                 placeholder="https://jobs.lever.co/example/123"
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
               />
             </div>
           </div>
 
           {/* Notes */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-              Notes & Referral Context
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
+              Notes & Context
             </label>
             <div className="relative">
-              <FileText className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+              <FileText className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-3" />
               <textarea
                 name="notes"
                 rows={3}
                 value={formData.notes}
                 onChange={handleChange}
-                placeholder="Interview stages, referral details, recruiter contact..."
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs resize-none"
+                placeholder="Interview notes, recruiter details, referral info..."
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs resize-none shadow-subtle"
               />
             </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.06]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E9EDF3]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors"
+              className="px-4 py-2 text-xs font-medium text-[#8490A3] hover:text-[#202938] hover:bg-[#F7F8FA] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-md shadow-blue-600/25 flex items-center gap-1.5 transition-all disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[#3867E8] hover:bg-[#2954D1] text-white font-medium text-xs shadow-sm flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>

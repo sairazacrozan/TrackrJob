@@ -12,30 +12,38 @@ export default function Toast({ message, type = 'info', onClose }) {
 
   if (!message) return null;
 
-  const icons = {
-    success: <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />,
-    error: <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />,
-    info: <Info className="w-5 h-5 text-indigo-400 shrink-0" />,
+  const config = {
+    success: {
+      icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />,
+      accentBg: 'bg-emerald-50 border-emerald-200',
+    },
+    error: {
+      icon: <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />,
+      accentBg: 'bg-rose-50 border-rose-200',
+    },
+    info: {
+      icon: <Info className="w-4 h-4 text-[#3867E8] shrink-0" />,
+      accentBg: 'bg-blue-50 border-blue-200',
+    },
   };
 
-  const borderStyles = {
-    success: 'border-emerald-500/30 bg-emerald-950/80 text-emerald-100',
-    error: 'border-rose-500/30 bg-rose-950/80 text-rose-100',
-    info: 'border-indigo-500/30 bg-slate-900/90 text-slate-100',
-  };
+  const current = config[type] || config.info;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200 text-sm max-w-md">
-      <div className={`flex items-center gap-3 p-1 rounded-lg ${borderStyles[type] || borderStyles.info}`}>
-        {icons[type] || icons.info}
-        <span className="font-medium pr-2">{message}</span>
-        <button
-          onClick={onClose}
-          className="p-1 rounded-md text-slate-400 hover:text-white transition-colors ml-auto"
-        >
-          <X className="w-4 h-4" />
-        </button>
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-[#E9EDF3] shadow-dropdown animate-in slide-in-from-bottom-5 duration-200 text-xs text-[#202938] max-w-sm">
+      <div className={`p-1 rounded-lg border ${current.accentBg}`}>
+        {current.icon}
       </div>
+      <span className="font-medium text-[#202938] leading-tight flex-1">
+        {message}
+      </span>
+      <button
+        onClick={onClose}
+        className="p-1 rounded-md text-[#8490A3] hover:text-[#202938] hover:bg-[#F7F8FA] transition-colors ml-2"
+        aria-label="Close notification"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
     </div>
   );
 }

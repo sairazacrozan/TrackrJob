@@ -12,10 +12,13 @@ import {
   LogOut, 
   RefreshCw, 
   Loader2, 
-  User as UserIcon,
   ChevronDown,
   Columns,
-  Compass
+  Compass,
+  Plus,
+  Menu,
+  X,
+  Sparkles
 } from 'lucide-react';
 
 export default function App() {
@@ -30,6 +33,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'explore'
   const [toast, setToast] = useState(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const showToast = (message, type = 'info') => {
     setToast({ message, type });
@@ -169,7 +173,7 @@ export default function App() {
 
     if (data) {
       setApplications((prev) => [data, ...prev]);
-      showToast(`Added application for ${data.company_name} to Wishlist!`, 'success');
+      showToast(`Added application for ${data.company_name}!`, 'success');
     }
   };
 
@@ -241,9 +245,11 @@ export default function App() {
   // Initial Auth Loading Screen
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-[#080B11] flex flex-col items-center justify-center text-slate-400 gap-3">
-        <Loader2 className="w-7 h-7 animate-spin text-blue-500" />
-        <p className="text-xs font-medium tracking-wide">Initializing TrackrJob...</p>
+      <div className="min-h-screen w-full bg-[#F7F8FA] flex flex-col items-center justify-center text-[#8490A3] gap-3.5">
+        <div className="w-10 h-10 rounded-2xl bg-white border border-[#E9EDF3] shadow-card flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-[#3867E8]" />
+        </div>
+        <p className="text-xs font-semibold text-[#202938] tracking-tight">Initializing TrackrJob...</p>
       </div>
     );
   }
@@ -273,7 +279,7 @@ export default function App() {
   const userInitial = userEmail.charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#080B11] text-slate-100 flex flex-col selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#202938] flex flex-col md:flex-row selection:bg-[#3867E8] selection:text-white">
       {/* Toast notifications */}
       {toast && (
         <Toast
@@ -283,177 +289,316 @@ export default function App() {
         />
       )}
 
-      {/* Top Linear-style Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#080B11]/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-          {/* Logo & Brand + View Navigation Tabs */}
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-[0_0_15px_rgba(37,99,235,0.4)]">
-                <Briefcase className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-white tracking-tight">
-                  Trackr<span className="text-blue-400">Job</span>
-                </span>
-                <span className="text-[9px] uppercase font-bold tracking-widest px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  PRO
-                </span>
-              </div>
-            </div>
+      {/* Mobile Top Header */}
+      <header className="md:hidden sticky top-0 z-40 bg-white border-b border-[#E9EDF3] px-4 py-3 flex items-center justify-between shadow-subtle">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-[#3867E8] text-white flex items-center justify-center shadow-sm">
+            <Briefcase className="w-4 h-4" />
+          </div>
+          <span className="font-bold text-sm tracking-tight text-[#202938]">
+            Trackr<span className="text-[#3867E8]">Job</span>
+          </span>
+        </div>
 
-            {/* View Switcher Tabs */}
-            <div className="hidden sm:flex items-center bg-[#090D16] p-0.5 rounded-lg border border-white/[0.06] text-xs">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openAddModalWithStatus('wishlist')}
+            className="p-1.5 rounded-lg bg-[#EEF3FF] text-[#3867E8] border border-blue-200"
+            aria-label="Add application"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-1.5 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-[#F7F8FA] border border-[#E9EDF3]"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Menu Drawer Overlay */}
+      {mobileMenuOpen && (
+        <div 
+          className="md:hidden fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-xs top-14"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div 
+            className="bg-white border-b border-[#E9EDF3] p-4 space-y-3 shadow-dropdown"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
               <button
                 type="button"
-                onClick={() => setActiveTab('pipeline')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-all ${
+                onClick={() => {
+                  setActiveTab('pipeline');
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   activeTab === 'pipeline'
-                    ? 'bg-[#151D2F] text-white shadow-sm border border-white/[0.08]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60'
+                    : 'text-[#475569] hover:bg-[#F7F8FA]'
                 }`}
               >
-                <Columns className="w-3.5 h-3.5 text-blue-400" />
-                <span>My Pipeline</span>
-                <span className="text-[10px] ml-1 px-1.5 py-0.2 rounded-full bg-white/[0.06] text-slate-300">
+                <div className="flex items-center gap-2.5">
+                  <Columns className="w-4 h-4 text-[#3867E8]" />
+                  <span>My Pipeline</span>
+                </div>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#3867E8] border border-blue-200 font-bold">
                   {applications.length}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveTab('explore')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-all ${
+                onClick={() => {
+                  setActiveTab('explore');
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   activeTab === 'explore'
-                    ? 'bg-[#151D2F] text-white shadow-sm border border-white/[0.08]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60'
+                    : 'text-[#475569] hover:bg-[#F7F8FA]'
                 }`}
               >
-                <Compass className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Explore Jobs</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-1 rounded border border-indigo-500/20">
+                <div className="flex items-center gap-2.5">
+                  <Compass className="w-4 h-4 text-[#3867E8]" />
+                  <span>Explore Jobs</span>
+                </div>
+                <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-[#3867E8] border border-blue-200 font-bold">
                   New
                 </span>
               </button>
             </div>
+
+            <div className="pt-3 border-t border-[#E9EDF3] flex items-center justify-between">
+              <div className="flex items-center gap-2 truncate">
+                <div className="w-6 h-6 rounded-full bg-[#3867E8] text-white flex items-center justify-center font-bold text-xs">
+                  {userInitial}
+                </div>
+                <span className="text-xs text-[#475569] truncate max-w-[170px]">{userEmail}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs flex items-center gap-1 font-medium"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop White Sidebar */}
+      <aside className="hidden md:flex w-[260px] shrink-0 min-h-screen bg-white border-r border-[#E9EDF3] flex-col justify-between sticky top-0 h-screen z-30">
+        <div>
+          {/* Sidebar Header & Brand */}
+          <div className="px-5 py-5 border-b border-[#E9EDF3] flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#3867E8] text-white flex items-center justify-center shadow-sm">
+                <Briefcase className="w-4 h-4" />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-base tracking-tight text-[#202938]">
+                  Trackr<span className="text-[#3867E8]">Job</span>
+                </span>
+                <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-[#EEF3FF] text-[#3867E8] border border-blue-200">
+                  PRO
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* User Profile & Actions */}
-          <div className="flex items-center gap-2.5">
-            {/* Refresh Button */}
+          {/* Quick Action CTA Button */}
+          <div className="p-4 pb-2">
+            <button
+              type="button"
+              onClick={() => openAddModalWithStatus('wishlist')}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#3867E8] hover:bg-[#2954D1] text-white text-xs font-semibold shadow-sm hover:shadow transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Application</span>
+            </button>
+          </div>
+
+          {/* Sidebar Nav Items */}
+          <div className="px-3 py-3 space-y-1">
+            <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-[#8490A3]">
+              Workspace
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('pipeline')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'pipeline'
+                  ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60 shadow-subtle'
+                  : 'text-[#475569] hover:text-[#202938] hover:bg-[#F7F8FA]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Columns className={`w-4 h-4 ${activeTab === 'pipeline' ? 'text-[#3867E8]' : 'text-[#8490A3]'}`} />
+                <span>My Pipeline</span>
+              </div>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold transition-colors ${
+                activeTab === 'pipeline'
+                  ? 'bg-white text-[#3867E8] border border-blue-200'
+                  : 'bg-[#F7F8FA] text-[#8490A3] border border-[#E9EDF3]'
+              }`}>
+                {applications.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('explore')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'explore'
+                  ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60 shadow-subtle'
+                  : 'text-[#475569] hover:text-[#202938] hover:bg-[#F7F8FA]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Compass className={`w-4 h-4 ${activeTab === 'explore' ? 'text-[#3867E8]' : 'text-[#8490A3]'}`} />
+                <span>Explore Jobs</span>
+              </div>
+              <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-[#3867E8] border border-blue-200 font-bold">
+                New
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* User Profile & Actions Footer */}
+        <div className="p-3 border-t border-[#E9EDF3] bg-[#F7F8FA]/60">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setProfileMenuOpen(!profileMenuOpen);
+              }}
+              className="w-full flex items-center justify-between p-2 rounded-xl bg-white border border-[#E9EDF3] hover:border-slate-300 hover:shadow-subtle transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-[#3867E8] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+                  {userInitial}
+                </div>
+                <div className="text-left min-w-0">
+                  <p className="text-[11px] font-semibold text-[#202938] truncate">{userEmail.split('@')[0]}</p>
+                  <p className="text-[10px] text-[#8490A3] truncate">{userEmail}</p>
+                </div>
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 text-[#8490A3] shrink-0" />
+            </button>
+
+            {/* Profile Popover Menu */}
+            {profileMenuOpen && (
+              <div 
+                className="absolute bottom-full left-0 right-0 mb-2 rounded-xl bg-white border border-[#E9EDF3] shadow-dropdown p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-3 py-2 border-b border-[#E9EDF3]">
+                  <p className="text-[10px] uppercase font-bold text-[#8490A3] tracking-wider">Signed in as</p>
+                  <p className="text-xs text-[#202938] font-medium truncate mt-0.5">{userEmail}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    fetchApplications();
+                    setProfileMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#475569] hover:text-[#202938] hover:bg-[#F7F8FA] transition-colors mt-1 font-medium cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
+                  <span>Sync Pipeline</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-600 hover:bg-rose-50 transition-colors mt-0.5 font-medium cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col bg-[#F7F8FA]">
+        {/* Desktop Top Header Bar */}
+        <header className="hidden md:flex items-center justify-between px-8 py-4 bg-white border-b border-[#E9EDF3]">
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-[#202938]">
+              {activeTab === 'pipeline' ? 'Job Applications Pipeline' : 'Discover Opportunities'}
+            </h1>
+            <p className="text-xs text-[#8490A3]">
+              {activeTab === 'pipeline' 
+                ? 'Organize, track, and advance your job applications with real-time sync'
+                : 'Curated roles from top tech companies ready to add to your board'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
             <button
               onClick={fetchApplications}
               disabled={loadingApps}
               title="Refresh applications"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F8FA] hover:bg-slate-200/60 border border-[#E9EDF3] text-xs font-semibold text-[#475569] hover:text-[#202938] transition-colors disabled:opacity-50 cursor-pointer shadow-subtle"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-blue-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
+              <span>{loadingApps ? 'Syncing...' : 'Sync'}</span>
             </button>
-
-            {/* Clean User Profile Pill with Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setProfileMenuOpen(!profileMenuOpen);
-                }}
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all cursor-pointer text-xs"
-              >
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-semibold text-[10px] shadow-sm">
-                  {userInitial}
-                </div>
-                <span className="hidden sm:inline text-slate-300 max-w-[130px] truncate text-[11px]">
-                  {userEmail}
-                </span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
-              </button>
-
-              {/* Profile Dropdown */}
-              {profileMenuOpen && (
-                <div 
-                  className="absolute right-0 mt-2 w-48 rounded-xl bg-[#0E131F] border border-white/[0.08] shadow-2xl p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="px-3 py-2 border-b border-white/[0.06]">
-                    <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Signed in as</p>
-                    <p className="text-xs text-slate-300 truncate mt-0.5">{userEmail}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition-colors mt-1"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
-        </div>
+        </header>
 
-        {/* Mobile Navigation Tabs */}
-        <div className="sm:hidden flex items-center px-4 py-2 border-t border-white/[0.04] bg-[#090D16]/90 gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setActiveTab('pipeline')}
-            className={`flex-1 py-1.5 rounded-lg font-medium text-center transition-all ${
-              activeTab === 'pipeline'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400'
-            }`}
-          >
-            My Pipeline ({applications.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('explore')}
-            className={`flex-1 py-1.5 rounded-lg font-medium text-center transition-all ${
-              activeTab === 'explore'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400'
-            }`}
-          >
-            Explore Jobs
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        {activeTab === 'explore' ? (
-          /* Available Jobs Feed */
-          <AvailableJobs
-            trackedApplications={applications}
-            onTrackJob={handleAddJob}
-          />
-        ) : (
-          /* Kanban Board & Metrics View */
-          <>
-            <MetricsBar
-              applications={applications}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              onOpenAddModal={openAddModalWithStatus}
+        {/* View Content */}
+        <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1600px] mx-auto">
+          {activeTab === 'explore' ? (
+            /* Available Jobs Feed */
+            <AvailableJobs
+              trackedApplications={applications}
+              onTrackJob={handleAddJob}
             />
-
-            {loadingApps && applications.length === 0 ? (
-              <div className="py-24 flex flex-col items-center justify-center text-slate-400 gap-3">
-                <Loader2 className="w-7 h-7 animate-spin text-blue-500" />
-                <p className="text-xs font-medium text-slate-400">Syncing your job pipeline...</p>
-              </div>
-            ) : (
-              <KanbanBoard
-                applications={filteredApplications}
-                onDragEnd={handleDragEnd}
-                onDeleteJob={handleDeleteJob}
+          ) : (
+            /* Kanban Board & Metrics View */
+            <>
+              <MetricsBar
+                applications={applications}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
                 onOpenAddModal={openAddModalWithStatus}
               />
-            )}
-          </>
-        )}
-      </main>
+
+              {loadingApps && applications.length === 0 ? (
+                <div className="py-24 flex flex-col items-center justify-center text-[#8490A3] gap-3 bg-white border border-[#E9EDF3] rounded-2xl shadow-card">
+                  <div className="w-10 h-10 rounded-2xl bg-[#EEF3FF] flex items-center justify-center">
+                    <Loader2 className="w-5 h-5 animate-spin text-[#3867E8]" />
+                  </div>
+                  <p className="text-xs font-semibold text-[#202938]">Syncing your job pipeline...</p>
+                </div>
+              ) : (
+                <KanbanBoard
+                  applications={filteredApplications}
+                  onDragEnd={handleDragEnd}
+                  onDeleteJob={handleDeleteJob}
+                  onOpenAddModal={openAddModalWithStatus}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
 
       {/* Add Job Modal */}
       <AddJobModal

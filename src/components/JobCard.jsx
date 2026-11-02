@@ -12,14 +12,14 @@ import {
   ChevronUp
 } from 'lucide-react';
 
-const PASTEL_THEMES = [
-  'bg-indigo-500/15 text-indigo-300 border-indigo-500/20',
-  'bg-emerald-500/15 text-emerald-300 border-emerald-500/20',
-  'bg-amber-500/15 text-amber-300 border-amber-500/20',
-  'bg-sky-500/15 text-sky-300 border-sky-500/20',
-  'bg-violet-500/15 text-violet-300 border-violet-500/20',
-  'bg-pink-500/15 text-pink-300 border-pink-500/20',
-  'bg-teal-500/15 text-teal-300 border-teal-500/20',
+const LIGHT_PASTEL_THEMES = [
+  'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+  'bg-amber-50 text-amber-700 border-amber-200/80',
+  'bg-sky-50 text-sky-700 border-sky-200/80',
+  'bg-violet-50 text-violet-700 border-violet-200/80',
+  'bg-pink-50 text-pink-700 border-pink-200/80',
+  'bg-teal-50 text-teal-700 border-teal-200/80',
 ];
 
 function getCompanyAvatarTheme(name = '') {
@@ -27,8 +27,8 @@ function getCompanyAvatarTheme(name = '') {
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const index = Math.abs(hash) % PASTEL_THEMES.length;
-  return PASTEL_THEMES[index];
+  const index = Math.abs(hash) % LIGHT_PASTEL_THEMES.length;
+  return LIGHT_PASTEL_THEMES[index];
 }
 
 export default function JobCard({ job, index, onDelete }) {
@@ -63,10 +63,10 @@ export default function JobCard({ job, index, onDelete }) {
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          className={`group relative rounded-xl transition-all duration-200 border p-3.5 mb-2.5 select-none ${
+          className={`group relative rounded-xl border p-3.5 mb-2.5 select-none transition-all duration-150 ${
             snapshot.isDragging
-              ? 'bg-[#151D2F] border-blue-500/70 shadow-2xl ring-1 ring-blue-500/50 scale-[1.02] z-50 rotate-1'
-              : 'bg-[#0E131F]/90 hover:bg-[#121826] border-white/[0.06] hover:border-slate-700 hover:shadow-lg hover:-translate-y-0.5'
+              ? 'bg-white border-[#3867E8] ring-2 ring-[#3867E8]/20 shadow-xl scale-[1.02] rotate-1 z-50'
+              : 'bg-white border-[#E9EDF3] hover:border-slate-300 shadow-card hover:shadow-card-hover hover:-translate-y-0.5'
           }`}
         >
           {/* Header row: Company avatar + Name + Hover actions */}
@@ -79,10 +79,10 @@ export default function JobCard({ job, index, onDelete }) {
                 {companyInitial}
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] font-medium tracking-wide text-slate-400 block truncate leading-tight">
+                <span className="text-[11px] font-medium text-[#8490A3] block truncate leading-tight">
                   {job.company_name}
                 </span>
-                <h4 className="text-[13px] font-semibold text-slate-100 group-hover:text-white transition-colors truncate leading-snug">
+                <h4 className="text-[13px] font-semibold text-[#202938] group-hover:text-[#3867E8] transition-colors truncate leading-snug">
                   {job.job_title}
                 </h4>
               </div>
@@ -98,7 +98,7 @@ export default function JobCard({ job, index, onDelete }) {
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   title="Open job link"
-                  className="p-1 rounded-md text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"
+                  className="p-1 rounded-md text-[#8490A3] hover:text-[#3867E8] hover:bg-blue-50 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
@@ -110,7 +110,7 @@ export default function JobCard({ job, index, onDelete }) {
                 onClick={handleDelete}
                 disabled={isDeleting}
                 title="Delete Application"
-                className="p-1 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors opacity-0 group-hover:opacity-100"
+                className="p-1 rounded-md text-[#8490A3] hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -119,7 +119,7 @@ export default function JobCard({ job, index, onDelete }) {
               <div
                 {...provided.dragHandleProps}
                 title="Drag card"
-                className="cursor-grab active:cursor-grabbing p-1 rounded-md text-slate-500 hover:text-slate-300 transition-colors"
+                className="cursor-grab active:cursor-grabbing p-1 rounded-md text-[#8490A3] hover:text-[#202938] transition-colors"
               >
                 <GripVertical className="w-3.5 h-3.5" />
               </div>
@@ -129,22 +129,22 @@ export default function JobCard({ job, index, onDelete }) {
           {/* Metadata Badges: Salary, Location, Date */}
           <div className="flex flex-wrap items-center gap-1.5 mt-2.5 text-[11px]">
             {job.salary_range && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium">
-                <DollarSign className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/70 text-emerald-700 font-medium">
+                <DollarSign className="w-3 h-3 text-emerald-600 shrink-0" />
                 <span className="truncate max-w-[130px]">{job.salary_range}</span>
               </span>
             )}
 
             {job.location && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/60 border border-white/[0.04] text-slate-300">
-                <MapPin className="w-2.5 h-2.5 text-slate-400 shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E9EDF3] text-[#475569]">
+                <MapPin className="w-2.5 h-2.5 text-[#8490A3] shrink-0" />
                 <span className="truncate max-w-[120px]">{job.location}</span>
               </span>
             )}
 
             {formattedDate && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/40 border border-white/[0.04] text-slate-400">
-                <Calendar className="w-2.5 h-2.5 text-slate-500 shrink-0" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E9EDF3] text-[#8490A3]">
+                <Calendar className="w-2.5 h-2.5 text-[#8490A3] shrink-0" />
                 <span>{formattedDate}</span>
               </span>
             )}
@@ -152,21 +152,21 @@ export default function JobCard({ job, index, onDelete }) {
 
           {/* Notes toggle & preview */}
           {job.notes && (
-            <div className="mt-2 text-[11px]">
+            <div className="mt-2.5 text-[11px] pt-2 border-t border-[#F1F3F7]">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowNotes(!showNotes);
                 }}
-                className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 transition-colors py-0.5"
+                className="inline-flex items-center gap-1.5 text-[#8490A3] hover:text-[#202938] transition-colors py-0.5 font-medium cursor-pointer"
               >
-                <FileText className="w-3 h-3 text-brand-400" />
-                <span>{showNotes ? 'Hide notes' : 'Notes'}</span>
+                <FileText className="w-3 h-3 text-[#3867E8]" />
+                <span>{showNotes ? 'Hide notes' : 'View notes'}</span>
                 {showNotes ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
               </button>
               {showNotes && (
-                <div className="mt-1.5 p-2 rounded-lg bg-slate-950/80 border border-slate-800 text-slate-300 text-[11px] leading-relaxed whitespace-pre-wrap animate-in fade-in duration-150">
+                <div className="mt-1.5 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E9EDF3] text-[#475569] text-[11px] leading-relaxed whitespace-pre-wrap animate-in fade-in duration-150">
                   {job.notes}
                 </div>
               )}

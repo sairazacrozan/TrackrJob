@@ -8,46 +8,46 @@ export const COLUMNS = [
     id: 'wishlist',
     title: 'Wishlist',
     icon: Bookmark,
-    dotColor: 'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.6)]',
-    accentBorder: 'border-t-2 border-t-violet-500/80',
-    badge: 'bg-violet-500/10 text-violet-300 border-violet-500/20',
-    dropHighlight: 'bg-violet-950/20 ring-1 ring-violet-500/40',
+    dotColor: 'bg-violet-500',
+    topBorder: 'border-t-2 border-t-violet-500',
+    badge: 'bg-violet-50 text-violet-700 border-violet-200',
+    dropHighlight: 'bg-violet-50/60 ring-2 ring-violet-500/20',
   },
   {
     id: 'applied',
     title: 'Applied',
     icon: Send,
-    dotColor: 'bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.6)]',
-    accentBorder: 'border-t-2 border-t-blue-500/80',
-    badge: 'bg-blue-500/10 text-blue-300 border-blue-500/20',
-    dropHighlight: 'bg-blue-950/20 ring-1 ring-blue-500/40',
+    dotColor: 'bg-[#3867E8]',
+    topBorder: 'border-t-2 border-t-[#3867E8]',
+    badge: 'bg-blue-50 text-blue-700 border-blue-200',
+    dropHighlight: 'bg-blue-50/60 ring-2 ring-[#3867E8]/20',
   },
   {
     id: 'interviewing',
     title: 'Interviewing',
     icon: Users,
-    dotColor: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)]',
-    accentBorder: 'border-t-2 border-t-amber-500/80',
-    badge: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-    dropHighlight: 'bg-amber-950/20 ring-1 ring-amber-500/40',
+    dotColor: 'bg-amber-500',
+    topBorder: 'border-t-2 border-t-amber-500',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200',
+    dropHighlight: 'bg-amber-50/60 ring-2 ring-amber-500/20',
   },
   {
     id: 'offer',
     title: 'Offer',
     icon: Trophy,
-    dotColor: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]',
-    accentBorder: 'border-t-2 border-t-emerald-500/80',
-    badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
-    dropHighlight: 'bg-emerald-950/20 ring-1 ring-emerald-500/40',
+    dotColor: 'bg-emerald-500',
+    topBorder: 'border-t-2 border-t-emerald-500',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    dropHighlight: 'bg-emerald-50/60 ring-2 ring-emerald-500/20',
   },
   {
     id: 'rejected',
     title: 'Rejected',
     icon: XCircle,
-    dotColor: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.6)]',
-    accentBorder: 'border-t-2 border-t-rose-500/80',
-    badge: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
-    dropHighlight: 'bg-rose-950/20 ring-1 ring-rose-500/40',
+    dotColor: 'bg-rose-500',
+    topBorder: 'border-t-2 border-t-rose-500',
+    badge: 'bg-rose-50 text-rose-700 border-rose-200',
+    dropHighlight: 'bg-rose-50/60 ring-2 ring-rose-500/20',
   },
 ];
 
@@ -60,25 +60,24 @@ export default function KanbanBoard({
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <div className="w-full overflow-x-auto pb-6 pt-1 kanban-scroll">
-        <div className="flex gap-4 min-w-[1180px] px-1">
+        <div className="flex gap-4.5 min-w-[1240px] px-0.5">
           {COLUMNS.map((column) => {
-            const ColumnIcon = column.icon;
             const columnJobs = applications.filter((app) => app.status === column.id);
 
             return (
               <div
                 key={column.id}
-                className={`flex-1 min-w-[260px] max-w-[320px] rounded-xl bg-[#0B0F17]/80 border border-white/[0.06] flex flex-col ${column.accentBorder} shadow-card transition-all`}
+                className={`flex-1 min-w-[270px] max-w-[330px] rounded-2xl bg-[#F7F8FA] border border-[#E9EDF3] flex flex-col ${column.topBorder} transition-all duration-150`}
               >
                 {/* Column Header */}
-                <div className="px-3.5 py-3 flex items-center justify-between border-b border-white/[0.05]">
-                  <div className="flex items-center gap-2">
+                <div className="px-4 py-3.5 flex items-center justify-between border-b border-[#E9EDF3] bg-white/60 rounded-t-2xl">
+                  <div className="flex items-center gap-2.5">
                     <span className={`w-2 h-2 rounded-full ${column.dotColor}`} />
-                    <h3 className="font-semibold text-[13px] text-slate-200 tracking-tight">
+                    <h3 className="font-semibold text-[13px] text-[#202938] tracking-tight">
                       {column.title}
                     </h3>
                     <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${column.badge}`}
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${column.badge}`}
                     >
                       {columnJobs.length}
                     </span>
@@ -89,7 +88,7 @@ export default function KanbanBoard({
                     type="button"
                     onClick={() => onOpenAddModal(column.id)}
                     title={`Add card to ${column.title}`}
-                    className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="p-1 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-slate-200/60 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -101,23 +100,23 @@ export default function KanbanBoard({
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className={`p-2.5 flex-1 flex flex-col min-h-[500px] rounded-b-xl transition-all duration-150 ${
+                      className={`p-3 flex-1 flex flex-col min-h-[520px] rounded-b-2xl transition-all duration-150 ${
                         snapshot.isDraggingOver
                           ? `${column.dropHighlight}`
                           : 'bg-transparent'
                       }`}
                     >
                       {columnJobs.length === 0 ? (
-                        <div className="flex-1 flex flex-col items-center justify-center p-6 border border-dashed border-white/[0.08] hover:border-white/[0.15] rounded-xl text-center group/empty transition-all">
-                          <p className="text-[12px] text-slate-500 group-hover/empty:text-slate-400 transition-colors mb-2.5">
-                            Drop cards here or click + to add
+                        <div className="flex-1 flex flex-col items-center justify-center p-6 border border-dashed border-[#E2E8F0] hover:border-slate-300 rounded-xl text-center group/empty transition-all bg-white/40">
+                          <p className="text-[12px] text-[#8490A3] group-hover/empty:text-[#475569] transition-colors mb-2.5">
+                            No applications here yet
                           </p>
                           <button
                             type="button"
                             onClick={() => onOpenAddModal(column.id)}
-                            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white py-1 px-3 rounded-lg border border-white/[0.08] hover:border-brand-500/40 bg-white/[0.02] hover:bg-white/[0.05] transition-all"
+                            className="inline-flex items-center gap-1.5 text-xs text-[#475569] hover:text-[#3867E8] py-1.5 px-3 rounded-lg border border-[#E9EDF3] hover:border-[#3867E8]/40 bg-white hover:bg-blue-50/50 shadow-subtle transition-all cursor-pointer font-medium"
                           >
-                            <Plus className="w-3 h-3 text-slate-400" />
+                            <Plus className="w-3.5 h-3.5 text-[#3867E8]" />
                             <span>Add card</span>
                           </button>
                         </div>

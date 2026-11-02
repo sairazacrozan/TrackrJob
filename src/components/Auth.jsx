@@ -12,7 +12,8 @@ import {
   Sparkles, 
   CheckCircle2, 
   AlertCircle,
-  KeyRound
+  KeyRound,
+  ShieldCheck
 } from 'lucide-react';
 
 export default function Auth({ onAuthSuccess }) {
@@ -103,43 +104,42 @@ export default function Auth({ onAuthSuccess }) {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#080B11] relative overflow-hidden">
-      {/* Background glow accents */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[300px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-indigo-600/10 rounded-full blur-[90px] pointer-events-none" />
-      
+    <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#F7F8FA] relative">
+      {/* Subtle background decorative shapes */}
+      <div className="absolute top-0 inset-x-0 h-80 bg-gradient-to-b from-[#EEF3FF]/70 to-transparent pointer-events-none" />
+
       {/* Auth Card */}
-      <div className="w-full max-w-md relative z-10">
+      <div className="w-full max-w-[420px] relative z-10">
         {/* Header Branding */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 p-2.5 shadow-[0_0_20px_rgba(37,99,235,0.4)] mb-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#3867E8] text-white shadow-md shadow-[#3867E8]/20 mb-4 transition-transform hover:scale-105">
             {mode === 'reset' ? (
               <KeyRound className="w-6 h-6 text-white" />
             ) : (
               <Briefcase className="w-6 h-6 text-white" />
             )}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-            Trackr<span className="text-blue-400">Job</span>
+          <h1 className="text-2xl font-bold tracking-tight text-[#202938] flex items-center justify-center gap-1.5">
+            Trackr<span className="text-[#3867E8]">Job</span>
           </h1>
-          <p className="text-slate-400 text-xs mt-1.5">
+          <p className="text-[#8490A3] text-xs mt-1.5 font-normal">
             {mode === 'reset'
               ? 'Reset your password to regain access to your pipeline'
-              : 'Ultra-clean, modern pipeline for your career applications'}
+              : 'Clean, modern job application pipeline for ambitious professionals'}
           </p>
         </div>
 
-        <div className="p-7 rounded-2xl bg-[#0E131F] border border-white/[0.08] shadow-2xl backdrop-blur-xl">
-          {/* Tabs (Only in signin or signup mode) */}
+        <div className="p-8 rounded-2xl bg-white border border-[#E9EDF3] shadow-card-hover">
+          {/* Segmented Switcher Tabs (Only in signin or signup mode) */}
           {mode !== 'reset' ? (
-            <div className="flex bg-[#090D16] p-1 rounded-xl border border-white/[0.06] mb-5">
+            <div className="flex bg-[#F7F8FA] p-1 rounded-xl border border-[#E9EDF3] mb-6">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ${
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-[#202938] shadow-sm'
+                    : 'text-[#8490A3] hover:text-[#202938]'
                 }`}
               >
                 Sign In
@@ -147,19 +147,19 @@ export default function Auth({ onAuthSuccess }) {
               <button
                 type="button"
                 onClick={() => switchMode('signup')}
-                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 ${
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-white text-[#202938] shadow-sm'
+                    : 'text-[#8490A3] hover:text-[#202938]'
                 }`}
               >
                 Sign Up
               </button>
             </div>
           ) : (
-            <div className="mb-5">
-              <h2 className="text-sm font-semibold text-white tracking-tight">Reset your password</h2>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+            <div className="mb-6">
+              <h2 className="text-sm font-semibold text-[#202938] tracking-tight">Reset your password</h2>
+              <p className="text-xs text-[#8490A3] mt-0.5">
                 Enter your registered email address to receive a recovery link.
               </p>
             </div>
@@ -167,35 +167,35 @@ export default function Auth({ onAuthSuccess }) {
 
           {/* Feedback messages */}
           {errorMessage && (
-            <div className="mb-4 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-start gap-2 animate-in fade-in duration-150">
-              <AlertCircle className="w-3.5 h-3.5 text-rose-400 mt-0.5 shrink-0" />
-              <span>{errorMessage}</span>
+            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
+              <AlertCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
+              <span className="leading-relaxed">{errorMessage}</span>
             </div>
           )}
 
           {successMessage && (
-            <div className="mb-4 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs flex items-start gap-2 animate-in fade-in duration-150">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
-              <span>{successMessage}</span>
+            <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+              <span className="leading-relaxed">{successMessage}</span>
             </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+          <form onSubmit={handleAuthSubmit} className="space-y-4">
             {/* Email Field */}
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Email Address
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938] mb-1.5">
+                Work Email
               </label>
               <div className="relative">
-                <Mail className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@work.com"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                  placeholder="name@company.com"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
             </div>
@@ -204,39 +204,40 @@ export default function Auth({ onAuthSuccess }) {
             {mode !== 'reset' && (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938]">
                     Password
                   </label>
                   {mode === 'signin' && (
                     <button
                       type="button"
                       onClick={() => switchMode('reset')}
-                      className="text-[11px] text-blue-400 hover:text-blue-300 transition-colors font-medium cursor-pointer"
+                      className="text-xs text-[#3867E8] hover:text-[#2954D1] font-medium transition-colors cursor-pointer"
                     >
                       Forgot password?
                     </button>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#090D16] border border-white/[0.08] text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-xs transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {mode === 'signup' && (
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-[#8490A3] mt-1.5">
                     Must be at least 6 characters
                   </p>
                 )}
@@ -247,27 +248,27 @@ export default function Auth({ onAuthSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium text-xs shadow-lg shadow-blue-600/25 flex items-center justify-center gap-1.5 transition-all disabled:opacity-60 cursor-pointer"
+              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#3867E8] hover:bg-[#2954D1] text-white font-medium text-xs shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Processing...</span>
                 </>
               ) : mode === 'reset' ? (
                 <>
                   <span>Send Recovery Link</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </>
               ) : mode === 'signup' ? (
                 <>
                   <span>Create Account</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </>
               ) : (
                 <>
                   <span>Sign In</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
@@ -275,11 +276,11 @@ export default function Auth({ onAuthSuccess }) {
 
           {/* Back to Sign In Link for Reset Mode */}
           {mode === 'reset' && (
-            <div className="mt-4 text-center">
+            <div className="mt-5 text-center">
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-[#8490A3] hover:text-[#202938] transition-colors cursor-pointer font-medium"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Sign In</span>
@@ -288,10 +289,10 @@ export default function Auth({ onAuthSuccess }) {
           )}
 
           {/* Footer note */}
-          <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-blue-400" />
-              Secured by Supabase
+          <div className="mt-6 pt-4 border-t border-[#E9EDF3] flex items-center justify-between text-[11px] text-[#8490A3]">
+            <span className="flex items-center gap-1.5 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#3867E8]" />
+              Secured with Supabase
             </span>
             <span>TrackrJob SaaS</span>
           </div>

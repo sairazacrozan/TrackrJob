@@ -4,61 +4,49 @@
 
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.07);
+    border-color: #E9EDF3;
   }
   
-  body {
-    background-color: #080B11;
-    color: #f1f5f9;
-    overflow-x: hidden;
-    letter-spacing: -0.01em;
+  html {
+    color-scheme: light;
   }
 
-  /* Linear-style smooth scrollbars */
+  body {
+    background-color: #F7F8FA;
+    color: #202938;
+    overflow-x: hidden;
+    letter-spacing: -0.011em;
+  }
+
+  /* Linear / Notion style clean subtle scrollbars */
   ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1e293b;
+    background: #D8DFE8;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+    background: #BAC5D5;
   }
 }
 
-.glass-nav {
-  background: rgba(8, 11, 17, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.glass-card {
-  background: rgba(14, 19, 31, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
+/* Kanban horizontal scroll styling */
 .kanban-scroll::-webkit-scrollbar {
   height: 6px;
 }
 .kanban-scroll::-webkit-scrollbar-track {
-  background: transparent;
+  background: #EEF2F6;
+  border-radius: 9999px;
 }
 .kanban-scroll::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 .kanban-scroll::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #94A3B8;
 }
