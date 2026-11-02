@@ -17,8 +17,7 @@ import {
   Compass,
   Plus,
   Menu,
-  X,
-  Sparkles
+  X
 } from 'lucide-react';
 
 export default function App() {
@@ -30,6 +29,9 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [targetColumnStatus, setTargetColumnStatus] = useState('wishlist');
   const [isRecoveryModalOpen, setIsRecoveryModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup' | 'reset'
+  const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
   const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'explore'
   const [toast, setToast] = useState(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -42,6 +44,45 @@ export default function App() {
   // Check auth session on load & subscribe to changes
   useEffect(() => {
     let mounted = true;
+
+    // Check for error parameters in URL (e.g. expired or invalid recovery link)
+    const checkUrlAuthErrors = () => {
+      if (typeof window === 'undefined') return false;
+
+      const hashStr = window.location.hash ? window.location.hash.substring(1) : '';
+      const searchStr = window.location.search ? window.location.search.substring(1) : '';
+      const params = new URLSearchParams(hashStr || searchStr);
+
+      const error = params.get('error') || params.get('error_code');
+      const errorDescription = params.get('error_description');
+
+      if (error || errorDescription) {
+        let msg = 'The password reset link is invalid, expired, or has already been used. Please request a new one.';
+        if (errorDescription) {
+          msg = decodeURIComponent(errorDescription.replace(/\+/g, ' '));
+        }
+        // Clean URL so the error params don't persist in address bar
+        window.history.replaceState(null, '', window.location.pathname);
+        if (mounted) {
+          setAuthError(msg);
+          setAuthMode('reset');
+          showToast(msg, 'error');
+        }
+        return true;
+      }
+      return false;
+    };
+
+    const hasUrlError = checkUrlAuthErrors();
+
+    // Check if URL directly contains type=recovery
+    if (!hasUrlError && typeof window !== 'undefined') {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+        setIsRecoveryModalOpen(true);
+      }
+    }
 
     async function initializeAuth() {
       try {
@@ -61,11 +102,18 @@ export default function App() {
     initializeAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
-      setSession(newSession);
+      if (!mounted) return;
+
       setAuthLoading(false);
 
       if (event === 'PASSWORD_RECOVERY') {
+        setSession(newSession);
         setIsRecoveryModalOpen(true);
+      } else if (event === 'SIGNED_OUT') {
+        setSession(null);
+        setApplications([]);
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        setSession(newSession);
       }
     });
 
@@ -98,12 +146,12 @@ export default function App() {
   }, [session?.user?.id]);
 
   useEffect(() => {
-    if (session?.user?.id) {
+    if (session?.user?.id && !isRecoveryModalOpen) {
       fetchApplications();
-    } else {
+    } else if (!session?.user?.id) {
       setApplications([]);
     }
-  }, [session?.user?.id, fetchApplications]);
+  }, [session?.user?.id, isRecoveryModalOpen, fetchApplications]);
 
   // Handle Drag & Drop with Optimistic Updates
   const handleDragEnd = async (result) => {
@@ -111,7 +159,6 @@ export default function App() {
 
     if (!destination) return;
 
-    // Dropped in the same spot
     if (
       destination.droppableId === source.droppableId &&
       destination.index === source.index
@@ -122,10 +169,8 @@ export default function App() {
     const newStatus = destination.droppableId;
     const oldStatus = source.droppableId;
 
-    // Store previous state for rollback if network fails
     const prevApplications = [...applications];
 
-    // Optimistically update the status in local state
     setApplications((prev) =>
       prev.map((app) =>
         app.id.toString() === draggableId.toString()
@@ -134,7 +179,6 @@ export default function App() {
       )
     );
 
-    // If moved to a different column, sync with Supabase in background
     if (newStatus !== oldStatus) {
       try {
         const { error } = await supabase
@@ -147,7 +191,6 @@ export default function App() {
         showToast(`Moved to ${newStatus.toUpperCase()}`, 'success');
       } catch (err) {
         console.error('Failed to update status on server:', err);
-        // Rollback state
         setApplications(prevApplications);
         showToast(`Failed to update status. Reverted changes.`, 'error');
       }
@@ -234,6 +277,36 @@ export default function App() {
     setIsAddModalOpen(true);
   };
 
+  // Handle password recovery success:
+  // Sign out of recovery session and return user to login page with clear message (Task 10)
+  const handlePasswordUpdateSuccess = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      console.error('Sign out error after recovery:', err);
+    }
+    setSession(null);
+    setIsRecoveryModalOpen(false);
+    window.history.replaceState(null, '', window.location.pathname);
+    setAuthMode('signin');
+    setAuthError('');
+    setAuthSuccess('Password updated successfully! Please sign in with your new password.');
+    showToast('Password updated successfully! Please sign in with your new password.', 'success');
+  };
+
+  // Handle closing / cancelling recovery modal:
+  // Cleans up recovery session and returns cleanly to login page
+  const handleCloseRecoveryModal = async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (_) {}
+    setSession(null);
+    setIsRecoveryModalOpen(false);
+    window.history.replaceState(null, '', window.location.pathname);
+    setAuthMode('signin');
+    showToast('Password reset cancelled. Please sign in or request a new link.', 'info');
+  };
+
   // Close profile dropdown when clicking outside
   useEffect(() => {
     if (!profileMenuOpen) return;
@@ -254,6 +327,27 @@ export default function App() {
     );
   }
 
+  // Active Password Recovery Flow:
+  // When a valid recovery link is opened, display the UpdatePasswordModal on a clean SaaS canvas
+  if (isRecoveryModalOpen) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#F7F8FA] relative">
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
+        <UpdatePasswordModal
+          isOpen={true}
+          onClose={handleCloseRecoveryModal}
+          onSuccess={handlePasswordUpdateSuccess}
+        />
+      </div>
+    );
+  }
+
   // If not logged in, render Auth screen
   if (!session) {
     return (
@@ -265,11 +359,11 @@ export default function App() {
             onClose={() => setToast(null)}
           />
         )}
-        <Auth onAuthSuccess={(newSession) => setSession(newSession)} />
-        <UpdatePasswordModal
-          isOpen={isRecoveryModalOpen}
-          onClose={() => setIsRecoveryModalOpen(false)}
-          onSuccess={() => showToast('Password updated successfully! You can now sign in.', 'success')}
+        <Auth 
+          onAuthSuccess={(newSession) => setSession(newSession)}
+          initialMode={authMode}
+          initialError={authError}
+          initialSuccess={authSuccess}
         />
       </>
     );
@@ -304,7 +398,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => openAddModalWithStatus('wishlist')}
-            className="p-1.5 rounded-lg bg-[#EEF3FF] text-[#3867E8] border border-blue-200"
+            className="p-1.5 rounded-lg bg-[#EEF3FF] text-[#3867E8] border border-blue-200 cursor-pointer"
             aria-label="Add application"
           >
             <Plus className="w-4 h-4" />
@@ -312,7 +406,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-[#F7F8FA] border border-[#E9EDF3]"
+            className="p-1.5 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-[#F7F8FA] border border-[#E9EDF3] cursor-pointer"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -337,7 +431,7 @@ export default function App() {
                   setActiveTab('pipeline');
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'pipeline'
                     ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60'
                     : 'text-[#475569] hover:bg-[#F7F8FA]'
@@ -358,7 +452,7 @@ export default function App() {
                   setActiveTab('explore');
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'explore'
                     ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60'
                     : 'text-[#475569] hover:bg-[#F7F8FA]'
@@ -384,7 +478,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs flex items-center gap-1 font-medium"
+                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs flex items-center gap-1 font-medium cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -606,13 +700,6 @@ export default function App() {
         defaultStatus={targetColumnStatus}
         onClose={() => setIsAddModalOpen(false)}
         onAddJob={handleAddJob}
-      />
-
-      {/* Password Recovery / Reset Modal */}
-      <UpdatePasswordModal
-        isOpen={isRecoveryModalOpen}
-        onClose={() => setIsRecoveryModalOpen(false)}
-        onSuccess={() => showToast('Password updated successfully! You are now logged in.', 'success')}
       />
     </div>
   );

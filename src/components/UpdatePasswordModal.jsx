@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Lock, Eye, EyeOff, Loader2, KeyRound, AlertCircle, X } from 'lucide-react';
+import { Lock, Eye, EyeOff, Loader2, KeyRound, AlertCircle, X, CheckCircle2 } from 'lucide-react';
 
 export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
   const [password, setPassword] = useState('');
@@ -17,7 +17,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
     setError('');
 
     if (!password || !confirmPassword) {
-      setError('Please fill in all password fields.');
+      setError('Please fill in both password fields.');
       return;
     }
 
@@ -27,24 +27,28 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match. Please try again.');
+      setError('Passwords do not match. Please re-enter your password.');
       return;
     }
 
     setLoading(true);
     try {
-      const { error: updateError } = await supabase.auth.updateUser({
+      const { data, error: updateError } = await supabase.auth.updateUser({
         password,
       });
 
       if (updateError) throw updateError;
 
       if (onSuccess) {
-        onSuccess();
+        await onSuccess();
       }
-      onClose();
     } catch (err) {
-      setError(err.message || 'Failed to update password.');
+      console.error('Password update error:', err);
+      if (err.message?.includes('Auth session missing') || err.message?.includes('JWT expired')) {
+        setError('Your password recovery link has expired or is invalid. Please request a new recovery link.');
+      } else {
+        setError(err.message || 'Failed to update password. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -67,12 +71,13 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[#202938] tracking-tight">Set New Password</h2>
-              <p className="text-xs text-[#8490A3]">Enter a secure new password for your account</p>
+              <p className="text-xs text-[#8490A3]">Create a secure new password for your account</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-slate-100 transition-colors"
+            className="p-1 rounded-lg text-[#8490A3] hover:text-[#202938] hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
@@ -81,9 +86,9 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
               <AlertCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
-              <span>{error}</span>
+              <span className="leading-relaxed">{error}</span>
             </div>
           )}
 
@@ -105,7 +110,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1 cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -131,7 +137,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1 cursor-pointer"
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -155,7 +162,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
               {loading ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Updating...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
                 <span>Update Password</span>

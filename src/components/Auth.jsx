@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import React, { useState, useEffect } from 'react';
+import { supabase, getAuthRedirectUrl } from '../lib/supabase';
 import { 
   Briefcase, 
   Lock, 
@@ -9,21 +9,44 @@ import {
   Loader2, 
   ArrowRight, 
   ArrowLeft,
-  Sparkles, 
   CheckCircle2, 
   AlertCircle,
   KeyRound,
   ShieldCheck
 } from 'lucide-react';
 
-export default function Auth({ onAuthSuccess }) {
-  const [mode, setMode] = useState('signin'); // 'signin' | 'signup' | 'reset'
+export default function Auth({ 
+  onAuthSuccess, 
+  initialMode = 'signin', 
+  initialError = '', 
+  initialSuccess = '' 
+}) {
+  const [mode, setMode] = useState(initialMode); // 'signin' | 'signup' | 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState(initialError);
+  const [successMessage, setSuccessMessage] = useState(initialSuccess);
+
+  // Sync external errors/successes if props change
+  useEffect(() => {
+    if (initialError) {
+      setErrorMessage(initialError);
+    }
+  }, [initialError]);
+
+  useEffect(() => {
+    if (initialSuccess) {
+      setSuccessMessage(initialSuccess);
+    }
+  }, [initialSuccess]);
+
+  useEffect(() => {
+    if (initialMode) {
+      setMode(initialMode);
+    }
+  }, [initialMode]);
 
   const switchMode = (newMode) => {
     setMode(newMode);
@@ -44,13 +67,14 @@ export default function Auth({ onAuthSuccess }) {
     if (mode === 'reset') {
       setLoading(true);
       try {
+        const redirectUrl = getAuthRedirectUrl();
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: window.location.origin,
+          redirectTo: redirectUrl,
         });
 
         if (error) throw error;
 
-        setSuccessMessage('Password reset link sent! Check your inbox.');
+        setSuccessMessage('Password reset link sent! Please check your email inbox.');
       } catch (err) {
         setErrorMessage(err.message || 'Failed to send password reset email.');
       } finally {
