@@ -56,6 +56,8 @@ export default function KanbanBoard({
   onDragEnd,
   onDeleteJob,
   onOpenAddModal,
+  resumes = [],
+  onPreviewResume,
 }) {
   return (
     <DragDropContext onDragEnd={onDragEnd}>
@@ -127,6 +129,8 @@ export default function KanbanBoard({
                             job={job}
                             index={index}
                             onDelete={onDeleteJob}
+                            resumes={resumes}
+                            onPreviewResume={onPreviewResume}
                           />
                         ))
                       )}

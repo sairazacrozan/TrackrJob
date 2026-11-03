@@ -6,6 +6,8 @@ import MetricsBar from './components/MetricsBar';
 import AddJobModal from './components/AddJobModal';
 import UpdatePasswordModal from './components/UpdatePasswordModal';
 import AvailableJobs from './components/AvailableJobs';
+import ResumeManager from './components/ResumeManager';
+import ResumePreviewModal from './components/ResumePreviewModal';
 import Toast from './components/Toast';
 import { 
   Briefcase, 
@@ -15,6 +17,7 @@ import {
   ChevronDown,
   Columns,
   Compass,
+  FileText,
   Plus,
   Menu,
   X
@@ -25,6 +28,9 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [applications, setApplications] = useState([]);
   const [loadingApps, setLoadingApps] = useState(false);
+  const [resumes, setResumes] = useState([]);
+  const [loadingResumes, setLoadingResumes] = useState(false);
+  const [previewModalResume, setPreviewModalResume] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [targetColumnStatus, setTargetColumnStatus] = useState('wishlist');
@@ -32,7 +38,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup' | 'reset'
   const [authError, setAuthError] = useState('');
   const [authSuccess, setAuthSuccess] = useState('');
-  const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'explore'
+  const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'explore' | 'resumes'
   const [toast, setToast] = useState(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -45,7 +51,7 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
 
-    // Check for error parameters in URL (e.g. expired or invalid recovery link) - Task 6
+    // Check for error parameters in URL (e.g. expired or invalid recovery link)
     const checkUrlAuthErrors = () => {
       if (typeof window === 'undefined') return false;
 
@@ -81,7 +87,7 @@ export default function App() {
 
     const hasUrlError = checkUrlAuthErrors();
 
-    // Check if URL directly contains type=recovery (Task 3)
+    // Check if URL directly contains type=recovery
     if (!hasUrlError && typeof window !== 'undefined') {
       const hash = window.location.hash || '';
       const search = window.location.search || '';
@@ -110,7 +116,7 @@ export default function App() {
 
     initializeAuth();
 
-    // Single Supabase auth event listener (avoiding duplicate listeners - Task 3)
+    // Single Supabase auth event listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return;
 
@@ -126,6 +132,7 @@ export default function App() {
       } else if (event === 'SIGNED_OUT') {
         setSession(null);
         setApplications([]);
+        setResumes([]);
       } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         setSession(newSession);
       }
@@ -159,13 +166,40 @@ export default function App() {
     }
   }, [session?.user?.id]);
 
+  // Fetch resumes for logged-in user
+  const fetchResumes = useCallback(async () => {
+    if (!session?.user?.id) return;
+
+    setLoadingResumes(true);
+    try {
+      const { data, error } = await supabase
+        .from('resumes')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        // If table doesn't exist yet before user runs SQL migration, log a friendly note
+        console.warn('Note on resumes query:', error.message);
+        return;
+      }
+      setResumes(data || []);
+    } catch (err) {
+      console.error('Failed to load resumes:', err);
+    } finally {
+      setLoadingResumes(false);
+    }
+  }, [session?.user?.id]);
+
   useEffect(() => {
     if (session?.user?.id && !isRecoveryModalOpen) {
       fetchApplications();
+      fetchResumes();
     } else if (!session?.user?.id) {
       setApplications([]);
+      setResumes([]);
     }
-  }, [session?.user?.id, isRecoveryModalOpen, fetchApplications]);
+  }, [session?.user?.id, isRecoveryModalOpen, fetchApplications, fetchResumes]);
 
   // Handle Drag & Drop with Optimistic Updates
   const handleDragEnd = async (result) => {
@@ -279,6 +313,7 @@ export default function App() {
       await supabase.auth.signOut();
       setSession(null);
       setApplications([]);
+      setResumes([]);
       setProfileMenuOpen(false);
       showToast('Signed out successfully', 'info');
     } catch (err) {
@@ -291,8 +326,7 @@ export default function App() {
     setIsAddModalOpen(true);
   };
 
-  // Handle password recovery success (Task 4):
-  // Sign out of recovery session and return user to login page with clear message
+  // Handle password recovery success:
   const handlePasswordUpdateSuccess = async () => {
     try {
       await supabase.auth.signOut();
@@ -309,7 +343,6 @@ export default function App() {
   };
 
   // Handle closing / cancelling recovery modal:
-  // Cleans up recovery session and returns cleanly to login page
   const handleCloseRecoveryModal = async () => {
     try {
       await supabase.auth.signOut();
@@ -341,8 +374,7 @@ export default function App() {
     );
   }
 
-  // Active Password Recovery Flow (Task 3):
-  // When a valid recovery link is opened, display the UpdatePasswordModal on a clean SaaS canvas
+  // Active Password Recovery Flow:
   if (isRecoveryModalOpen) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center p-4 bg-[#F7F8FA] relative">
@@ -480,6 +512,27 @@ export default function App() {
                   New
                 </span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('resumes');
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === 'resumes'
+                    ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60'
+                    : 'text-[#475569] hover:bg-[#F7F8FA]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <FileText className="w-4 h-4 text-[#3867E8]" />
+                  <span>Resumes</span>
+                </div>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#3867E8] border border-blue-200 font-bold">
+                  {resumes.length}
+                </span>
+              </button>
             </div>
 
             <div className="pt-3 border-t border-[#E9EDF3] flex items-center justify-between">
@@ -579,6 +632,29 @@ export default function App() {
                 New
               </span>
             </button>
+
+            {/* Resumes Navigation Item (Task 1) */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('resumes')}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'resumes'
+                  ? 'bg-[#EEF3FF] text-[#3867E8] border border-blue-200/60 shadow-subtle'
+                  : 'text-[#475569] hover:text-[#202938] hover:bg-[#F7F8FA]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <FileText className={`w-4 h-4 ${activeTab === 'resumes' ? 'text-[#3867E8]' : 'text-[#8490A3]'}`} />
+                <span>Resumes</span>
+              </div>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold transition-colors ${
+                activeTab === 'resumes'
+                  ? 'bg-white text-[#3867E8] border border-blue-200'
+                  : 'bg-[#F7F8FA] text-[#8490A3] border border-[#E9EDF3]'
+              }`}>
+                {resumes.length}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -620,12 +696,13 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     fetchApplications();
+                    fetchResumes();
                     setProfileMenuOpen(false);
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-[#475569] hover:text-[#202938] hover:bg-[#F7F8FA] transition-colors mt-1 font-medium cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
-                  <span>Sync Pipeline</span>
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingApps || loadingResumes ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
+                  <span>Sync Everything</span>
                 </button>
 
                 <button
@@ -648,10 +725,16 @@ export default function App() {
         <header className="hidden md:flex items-center justify-between px-8 py-4 bg-white border-b border-[#E9EDF3]">
           <div>
             <h1 className="text-lg font-bold tracking-tight text-[#202938]">
-              {activeTab === 'pipeline' ? 'Job Applications Pipeline' : 'Discover Opportunities'}
+              {activeTab === 'resumes' 
+                ? 'Resume Manager'
+                : activeTab === 'pipeline' 
+                ? 'Job Applications Pipeline' 
+                : 'Discover Opportunities'}
             </h1>
             <p className="text-xs text-[#8490A3]">
-              {activeTab === 'pipeline' 
+              {activeTab === 'resumes'
+                ? 'Upload, tailor, and organize your resume versions for targeted applications'
+                : activeTab === 'pipeline' 
                 ? 'Organize, track, and advance your job applications with real-time sync'
                 : 'Curated roles from top tech companies ready to add to your board'}
             </p>
@@ -659,20 +742,32 @@ export default function App() {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={fetchApplications}
-              disabled={loadingApps}
-              title="Refresh applications"
+              onClick={() => {
+                fetchApplications();
+                fetchResumes();
+              }}
+              disabled={loadingApps || loadingResumes}
+              title="Refresh applications and resumes"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F8FA] hover:bg-slate-200/60 border border-[#E9EDF3] text-xs font-semibold text-[#475569] hover:text-[#202938] transition-colors disabled:opacity-50 cursor-pointer shadow-subtle"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
-              <span>{loadingApps ? 'Syncing...' : 'Sync'}</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingApps || loadingResumes ? 'animate-spin text-[#3867E8]' : 'text-[#8490A3]'}`} />
+              <span>{loadingApps || loadingResumes ? 'Syncing...' : 'Sync'}</span>
             </button>
           </div>
         </header>
 
         {/* View Content */}
         <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 max-w-[1600px] mx-auto">
-          {activeTab === 'explore' ? (
+          {activeTab === 'resumes' ? (
+            /* Resume Manager View */
+            <ResumeManager
+              session={session}
+              resumes={resumes}
+              applications={applications}
+              onResumesChange={fetchResumes}
+              onShowToast={showToast}
+            />
+          ) : activeTab === 'explore' ? (
             /* Available Jobs Feed */
             <AvailableJobs
               trackedApplications={applications}
@@ -701,6 +796,8 @@ export default function App() {
                   onDragEnd={handleDragEnd}
                   onDeleteJob={handleDeleteJob}
                   onOpenAddModal={openAddModalWithStatus}
+                  resumes={resumes}
+                  onPreviewResume={(r) => setPreviewModalResume(r)}
                 />
               )}
             </>
@@ -708,13 +805,23 @@ export default function App() {
         </main>
       </div>
 
-      {/* Add Job Modal */}
+      {/* Add Job Modal (with resumes list passed) */}
       <AddJobModal
         isOpen={isAddModalOpen}
         defaultStatus={targetColumnStatus}
+        resumes={resumes}
         onClose={() => setIsAddModalOpen(false)}
         onAddJob={handleAddJob}
       />
+
+      {/* Global In-App Resume Preview Modal */}
+      {previewModalResume && (
+        <ResumePreviewModal
+          isOpen={Boolean(previewModalResume)}
+          resume={previewModalResume}
+          onClose={() => setPreviewModalResume(null)}
+        />
+      )}
     </div>
   );
 }

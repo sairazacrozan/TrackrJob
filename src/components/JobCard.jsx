@@ -9,7 +9,8 @@ import {
   FileText, 
   GripVertical,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Eye
 } from 'lucide-react';
 
 const LIGHT_PASTEL_THEMES = [
@@ -31,12 +32,17 @@ function getCompanyAvatarTheme(name = '') {
   return LIGHT_PASTEL_THEMES[index];
 }
 
-export default function JobCard({ job, index, onDelete }) {
+export default function JobCard({ job, index, onDelete, resumes = [], onPreviewResume }) {
   const [showNotes, setShowNotes] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const companyInitial = (job.company_name || 'J').charAt(0).toUpperCase();
   const avatarTheme = useMemo(() => getCompanyAvatarTheme(job.company_name), [job.company_name]);
+
+  const attachedResume = useMemo(() => {
+    if (!job.resume_id || !resumes.length) return null;
+    return resumes.find((r) => r.id === job.resume_id) || null;
+  }, [job.resume_id, resumes]);
 
   const formattedDate = job.applied_date
     ? new Date(job.applied_date).toLocaleDateString('en-US', {
@@ -149,6 +155,36 @@ export default function JobCard({ job, index, onDelete }) {
               </span>
             )}
           </div>
+
+          {/* Attached Resume Badge (Task 7) */}
+          {job.resume_id && (
+            <div className="mt-2.5">
+              {attachedResume ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onPreviewResume) onPreviewResume(attachedResume);
+                  }}
+                  title={`Attached: ${attachedResume.name} (Click to preview)`}
+                  className="w-full inline-flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/80 text-[11px] text-[#3867E8] font-medium transition-colors cursor-pointer group/resume"
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <FileText className="w-3 h-3 shrink-0 text-[#3867E8]" />
+                    <span className="truncate max-w-[170px]">{attachedResume.name}</span>
+                  </div>
+                  <span className="text-[9px] uppercase tracking-wider font-bold opacity-75 shrink-0 group-hover/resume:opacity-100">
+                    {attachedResume.file_type}
+                  </span>
+                </button>
+              ) : (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E9EDF3] text-[10px] text-[#8490A3]">
+                  <FileText className="w-3 h-3 text-[#8490A3]" />
+                  <span>Resume attached</span>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Notes toggle & preview */}
           {job.notes && (

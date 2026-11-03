@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Briefcase, Building, MapPin, DollarSign, Calendar, Link2, FileText, Loader2, Plus } from 'lucide-react';
+import { 
+  X, 
+  Briefcase, 
+  Building, 
+  MapPin, 
+  DollarSign, 
+  Calendar, 
+  Link2, 
+  FileText, 
+  Loader2, 
+  Plus 
+} from 'lucide-react';
 
 const STATUS_OPTIONS = [
   { value: 'wishlist', label: 'Wishlist' },
@@ -9,7 +20,13 @@ const STATUS_OPTIONS = [
   { value: 'rejected', label: 'Rejected' },
 ];
 
-export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus = 'wishlist' }) {
+export default function AddJobModal({ 
+  isOpen, 
+  onClose, 
+  onAddJob, 
+  defaultStatus = 'wishlist',
+  resumes = [] 
+}) {
   const [formData, setFormData] = useState({
     company_name: '',
     job_title: '',
@@ -18,6 +35,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
     status: defaultStatus,
     job_url: '',
     applied_date: new Date().toISOString().split('T')[0],
+    resume_id: '',
     notes: '',
   });
 
@@ -26,13 +44,15 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
 
   useEffect(() => {
     if (isOpen) {
+      const defaultRes = resumes.find((r) => r.is_default);
       setFormData((prev) => ({
         ...prev,
         status: defaultStatus || 'wishlist',
+        resume_id: defaultRes ? defaultRes.id : (resumes[0]?.id || ''),
       }));
       setError('');
     }
-  }, [isOpen, defaultStatus]);
+  }, [isOpen, defaultStatus, resumes]);
 
   // Handle escape key
   useEffect(() => {
@@ -71,8 +91,10 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
         salary_range: formData.salary_range.trim() || null,
         job_url: formData.job_url.trim() || null,
         applied_date: formData.applied_date || null,
+        resume_id: formData.resume_id || null,
         notes: formData.notes.trim() || null,
       });
+
       // Reset form and close
       setFormData({
         company_name: '',
@@ -82,6 +104,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
         status: 'wishlist',
         job_url: '',
         applied_date: new Date().toISOString().split('T')[0],
+        resume_id: '',
         notes: '',
       });
       onClose();
@@ -239,6 +262,34 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, defaultStatus =
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] placeholder-[#94A3B8] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs transition-all shadow-subtle"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* Row 4: Resume Used (Optional) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#202938]">
+                Resume Used <span className="text-[10px] text-[#8490A3] font-normal lowercase">(optional)</span>
+              </label>
+              {resumes.length === 0 && (
+                <span className="text-[10px] text-[#8490A3]">No resumes uploaded yet</span>
+              )}
+            </div>
+            <div className="relative">
+              <FileText className="w-4 h-4 text-[#8490A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <select
+                name="resume_id"
+                value={formData.resume_id}
+                onChange={handleChange}
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-[#E9EDF3] text-[#202938] focus:ring-2 focus:ring-[#3867E8]/15 focus:border-[#3867E8] outline-none text-xs cursor-pointer shadow-subtle"
+              >
+                <option value="">None / Not specified</option>
+                {resumes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} {r.is_default ? '★ (Default)' : ''} ({r.file_type.toUpperCase()})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
