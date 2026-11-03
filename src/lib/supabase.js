@@ -14,19 +14,30 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 /**
  * Returns the exact current application URL for authentication redirects.
  * Dynamically resolves:
- * 1. Environment variable (VITE_SITE_URL or VITE_APP_URL) if set.
- * 2. Window location origin (e.g. http://localhost:5173 during local dev, or https://domain.com in production).
+ * 1. Environment variable (VITE_SITE_URL or VITE_APP_URL) if explicitly set.
+ * 2. Window location origin (e.g. http://localhost:5173 or http://127.0.0.1:5173 during local dev, or https://domain.com in production).
  * 3. Fallback to http://localhost:5173.
+ *
+ * Logs the generated redirect URL in development for debugging.
  */
 export const getAuthRedirectUrl = () => {
+  let redirectUrl = 'http://localhost:5173';
+
   if (import.meta.env?.VITE_SITE_URL) {
-    return import.meta.env.VITE_SITE_URL.replace(/\/+$/, '');
+    redirectUrl = import.meta.env.VITE_SITE_URL.replace(/\/+$/, '');
+  } else if (import.meta.env?.VITE_APP_URL) {
+    redirectUrl = import.meta.env.VITE_APP_URL.replace(/\/+$/, '');
+  } else if (typeof window !== 'undefined' && window.location?.origin) {
+    redirectUrl = window.location.origin;
   }
-  if (import.meta.env?.VITE_APP_URL) {
-    return import.meta.env.VITE_APP_URL.replace(/\/+$/, '');
+
+  // Ensure trailing slash is removed for clean matching in Supabase allowlist
+  redirectUrl = redirectUrl.replace(/\/+$/, '');
+
+  // Log during development for debugging (Task 2)
+  if (import.meta.env.DEV) {
+    console.log('[TrackrJob Auth] Generated Password Recovery Redirect URL:', redirectUrl);
   }
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return 'http://localhost:5173';
+
+  return redirectUrl;
 };

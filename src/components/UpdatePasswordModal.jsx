@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Lock, Eye, EyeOff, Loader2, KeyRound, AlertCircle, X, CheckCircle2 } from 'lucide-react';
+import { Lock, Eye, EyeOff, Loader2, KeyRound, AlertCircle, X } from 'lucide-react';
 
 export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
   const [password, setPassword] = useState('');
@@ -16,6 +16,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
     e.preventDefault();
     setError('');
 
+    // Password validation requirements
     if (!password || !confirmPassword) {
       setError('Please fill in both password fields.');
       return;
@@ -27,27 +28,49 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match. Please re-enter your password.');
+      setError('Passwords do not match. Please re-enter your new password.');
       return;
     }
 
     setLoading(true);
     try {
+      // Verify active session before calling updateUser (Task 3 & 6)
+      const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+      if (sessionErr || !sessionData?.session) {
+        throw new Error('Auth session missing: Your password recovery link has expired or is invalid.');
+      }
+
+      if (import.meta.env.DEV) {
+        console.log('[TrackrJob Auth] Updating password for authenticated recovery user...');
+      }
+
+      // Password update via Supabase (Task 4)
       const { data, error: updateError } = await supabase.auth.updateUser({
-        password,
+        password: password,
       });
 
       if (updateError) throw updateError;
+
+      if (import.meta.env.DEV) {
+        console.log('[TrackrJob Auth] Password updated successfully for:', data?.user?.email);
+      }
 
       if (onSuccess) {
         await onSuccess();
       }
     } catch (err) {
-      console.error('Password update error:', err);
-      if (err.message?.includes('Auth session missing') || err.message?.includes('JWT expired')) {
-        setError('Your password recovery link has expired or is invalid. Please request a new recovery link.');
+      console.error('[TrackrJob Auth] Password update error:', err);
+      const msg = err.message || '';
+      
+      // Categorize errors (Task 6)
+      if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network')) {
+        setError('Network error: Unable to connect to Supabase servers. Please check your internet connection.');
+      } else if (msg.includes('Auth session missing') || msg.includes('JWT expired') || msg.toLowerCase().includes('expired')) {
+        setError('Your password recovery session has expired or is invalid. Please request a new password reset link.');
+      } else if (msg.toLowerCase().includes('same_password') || msg.toLowerCase().includes('different')) {
+        setError('New password should be different from your old password.');
       } else {
-        setError(err.message || 'Failed to update password. Please try again.');
+        setError(msg || 'Failed to update password. Please try again.');
       }
     } finally {
       setLoading(false);

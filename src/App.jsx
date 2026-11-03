@@ -45,7 +45,7 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
 
-    // Check for error parameters in URL (e.g. expired or invalid recovery link)
+    // Check for error parameters in URL (e.g. expired or invalid recovery link) - Task 6
     const checkUrlAuthErrors = () => {
       if (typeof window === 'undefined') return false;
 
@@ -58,9 +58,15 @@ export default function App() {
 
       if (error || errorDescription) {
         let msg = 'The password reset link is invalid, expired, or has already been used. Please request a new one.';
-        if (errorDescription) {
+        
+        if (error === 'otp_expired' || errorDescription?.toLowerCase().includes('expired')) {
+          msg = 'Your password reset link has expired. For security reasons, recovery links are only valid for a limited time. Please request a new link.';
+        } else if (errorDescription) {
           msg = decodeURIComponent(errorDescription.replace(/\+/g, ' '));
         }
+
+        console.warn('[TrackrJob Auth] Detected recovery error in URL:', { error, errorDescription });
+
         // Clean URL so the error params don't persist in address bar
         window.history.replaceState(null, '', window.location.pathname);
         if (mounted) {
@@ -75,11 +81,14 @@ export default function App() {
 
     const hasUrlError = checkUrlAuthErrors();
 
-    // Check if URL directly contains type=recovery
+    // Check if URL directly contains type=recovery (Task 3)
     if (!hasUrlError && typeof window !== 'undefined') {
       const hash = window.location.hash || '';
       const search = window.location.search || '';
       if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+        if (import.meta.env.DEV) {
+          console.log('[TrackrJob Auth] Recovery token detected in URL hash/params.');
+        }
         setIsRecoveryModalOpen(true);
       }
     }
@@ -91,7 +100,7 @@ export default function App() {
           setSession(session);
         }
       } catch (err) {
-        console.error('Error fetching session:', err);
+        console.error('[TrackrJob Auth] Error fetching initial session:', err);
       } finally {
         if (mounted) {
           setAuthLoading(false);
@@ -101,8 +110,13 @@ export default function App() {
 
     initializeAuth();
 
+    // Single Supabase auth event listener (avoiding duplicate listeners - Task 3)
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mounted) return;
+
+      if (import.meta.env.DEV) {
+        console.log('[TrackrJob Auth] onAuthStateChange event:', event, newSession?.user?.email);
+      }
 
       setAuthLoading(false);
 
@@ -277,13 +291,13 @@ export default function App() {
     setIsAddModalOpen(true);
   };
 
-  // Handle password recovery success:
-  // Sign out of recovery session and return user to login page with clear message (Task 10)
+  // Handle password recovery success (Task 4):
+  // Sign out of recovery session and return user to login page with clear message
   const handlePasswordUpdateSuccess = async () => {
     try {
       await supabase.auth.signOut();
     } catch (err) {
-      console.error('Sign out error after recovery:', err);
+      console.error('[TrackrJob Auth] Sign out error after recovery:', err);
     }
     setSession(null);
     setIsRecoveryModalOpen(false);
@@ -327,7 +341,7 @@ export default function App() {
     );
   }
 
-  // Active Password Recovery Flow:
+  // Active Password Recovery Flow (Task 3):
   // When a valid recovery link is opened, display the UpdatePasswordModal on a clean SaaS canvas
   if (isRecoveryModalOpen) {
     return (

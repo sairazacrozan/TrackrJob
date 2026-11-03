@@ -68,15 +68,29 @@ export default function Auth({
       setLoading(true);
       try {
         const redirectUrl = getAuthRedirectUrl();
+
+        if (import.meta.env.DEV) {
+          console.log('[TrackrJob Auth] Requesting password reset email for:', email.trim(), 'with redirect:', redirectUrl);
+        }
+
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: redirectUrl,
         });
 
         if (error) throw error;
 
-        setSuccessMessage('Password reset link sent! Please check your email inbox.');
+        setSuccessMessage('Password reset link sent! Check your inbox (and spam folder) for the email.');
       } catch (err) {
-        setErrorMessage(err.message || 'Failed to send password reset email.');
+        console.error('[TrackrJob Auth] resetPasswordForEmail error:', err);
+        // Distinguish error categories (Task 6)
+        const msg = err.message || '';
+        if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network')) {
+          setErrorMessage('Network connection failure: Unable to reach the authentication service. Please check your internet connection.');
+        } else if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('security purposes') || msg.toLowerCase().includes('over_email_send_rate_limit')) {
+          setErrorMessage('For security purposes, you can only request a password reset once every 60 seconds. Please wait before trying again.');
+        } else {
+          setErrorMessage(msg || 'Failed to send password reset email. Please verify your email address.');
+        }
       } finally {
         setLoading(false);
       }
@@ -121,7 +135,14 @@ export default function Auth({
         if (onAuthSuccess) onAuthSuccess(data.session);
       }
     } catch (err) {
-      setErrorMessage(err.message || 'An error occurred during authentication.');
+      const msg = err.message || '';
+      if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network')) {
+        setErrorMessage('Network connection failure: Unable to connect to Supabase. Please check your network.');
+      } else if (msg.toLowerCase().includes('invalid login credentials')) {
+        setErrorMessage('Invalid email or password. Please verify your credentials and try again.');
+      } else {
+        setErrorMessage(msg || 'An error occurred during authentication.');
+      }
     } finally {
       setLoading(false);
     }
@@ -254,7 +275,7 @@ export default function Auth({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8490A3] hover:text-[#202938] p-1 cursor-pointer"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
