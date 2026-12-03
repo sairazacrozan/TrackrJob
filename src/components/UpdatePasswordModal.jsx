@@ -1,14 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { Lock, Eye, EyeOff, Loader2, KeyRound, AlertCircle, X } from 'lucide-react';
 
-export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
+export default function UpdatePasswordModal({ isOpen, onClose, onRequestNewLink, onSuccess }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [sessionMissing, setSessionMissing] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    setError('');
+    setSessionMissing(false);
+
+    async function verifyRecoverySession() {
+      try {
+        const { data, error: sessionErr } = await supabase.auth.getSession();
+        if (!active) return;
+        if (sessionErr || !data?.session) {
+          setSessionMissing(true);
+          setError('Your password recovery session has expired or is invalid. Please request a new password reset link.');
+        }
+      } catch {
+        // Keep form usable; submit will re-verify
+      }
+    }
+
+    verifyRecoverySession();
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -170,6 +196,15 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
 
           {/* Action buttons */}
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E9EDF3]">
+            {sessionMissing && onRequestNewLink && (
+              <button
+                type="button"
+                onClick={onRequestNewLink}
+                className="mr-auto text-xs font-medium text-[#3867E8] hover:text-[#2954D1] transition-colors cursor-pointer"
+              >
+                Request New Link
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -179,7 +214,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }) {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || sessionMissing}
               className="px-4 py-2 rounded-xl bg-[#3867E8] hover:bg-[#2954D1] text-white font-medium text-xs shadow-sm flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
             >
               {loading ? (

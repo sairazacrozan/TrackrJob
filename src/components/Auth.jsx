@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase, getAuthRedirectUrl } from '../lib/supabase';
+import { supabase, getAuthRedirectUrl, supabaseConfigError } from '../lib/supabase';
 import { 
   Briefcase, 
   Lock, 
@@ -54,10 +54,74 @@ export default function Auth({
     setSuccessMessage('');
   };
 
+  const formatAuthError = (err, context = 'auth') => {
+    const rawMsg = typeof err?.message === 'string' ? err.message : '';
+    const msg = rawMsg.toLowerCase();
+    const code = (err?.code || '').toLowerCase();
+    const status = err?.status;
+    const name = err?.name || '';
+
+    // 1. Supabase API / configuration errors
+    if (
+      status === 401 ||
+      msg.includes('invalid api key') ||
+      msg.includes('no api key') ||
+      msg.includes('project not found')
+    ) {
+      return 'Supabase configuration error: Invalid project URL or API key. Please verify VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.';
+    }
+
+    // 2. Network / Supabase server connection errors (never misreport as bad password)
+    if (
+      name === 'AuthRetryableFetchError' ||
+      status === 0 ||
+      (typeof status === 'number' && status >= 500) ||
+      msg.includes('failed to fetch') ||
+      msg.includes('network') ||
+      msg.includes('load failed') ||
+      msg.includes('timeout') ||
+      rawMsg === '{}'
+    ) {
+      return 'Connection error: Unable to reach the Supabase authentication server. Please check your internet connection or Supabase project status.';
+    }
+
+    // 3. Rate limiting
+    if (
+      status === 429 ||
+      code === 'over_email_send_rate_limit' ||
+      code === 'over_request_rate_limit' ||
+      msg.includes('rate limit') ||
+      msg.includes('security purposes')
+    ) {
+      return context === 'reset'
+        ? 'For security purposes, you can only request a password reset once every 60 seconds. Please wait before trying again.'
+        : 'Too many authentication attempts. Please wait a moment before trying again.';
+    }
+
+    // 4. Unconfirmed email
+    if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+      return 'Your email address is not confirmed yet. Please check your inbox for the verification link before signing in.';
+    }
+
+    // 5. Explicit invalid credentials from Supabase
+    if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) {
+      return 'Invalid email or password. Please verify your credentials and try again.';
+    }
+
+    return rawMsg || (context === 'reset'
+      ? 'Failed to send password reset email. Please verify your email address.'
+      : 'An error occurred during authentication.');
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
+
+    if (supabaseConfigError) {
+      setErrorMessage(supabaseConfigError);
+      return;
+    }
 
     if (!email) {
       setErrorMessage('Please enter your email address.');
@@ -82,15 +146,7 @@ export default function Auth({
         setSuccessMessage('Password reset link sent! Check your inbox (and spam folder) for the email.');
       } catch (err) {
         console.error('[TrackrJob Auth] resetPasswordForEmail error:', err);
-        // Distinguish error categories (Task 6)
-        const msg = err.message || '';
-        if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network')) {
-          setErrorMessage('Network connection failure: Unable to reach the authentication service. Please check your internet connection.');
-        } else if (msg.toLowerCase().includes('rate limit') || msg.toLowerCase().includes('security purposes') || msg.toLowerCase().includes('over_email_send_rate_limit')) {
-          setErrorMessage('For security purposes, you can only request a password reset once every 60 seconds. Please wait before trying again.');
-        } else {
-          setErrorMessage(msg || 'Failed to send password reset email. Please verify your email address.');
-        }
+        setErrorMessage(formatAuthError(err, 'reset'));
       } finally {
         setLoading(false);
       }
@@ -114,6 +170,9 @@ export default function Auth({
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          options: {
+            emailRedirectTo: getAuthRedirectUrl(),
+          },
         });
 
         if (error) throw error;
@@ -135,14 +194,13 @@ export default function Auth({
         if (onAuthSuccess) onAuthSuccess(data.session);
       }
     } catch (err) {
-      const msg = err.message || '';
-      if (msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('network')) {
-        setErrorMessage('Network connection failure: Unable to connect to Supabase. Please check your network.');
-      } else if (msg.toLowerCase().includes('invalid login credentials')) {
-        setErrorMessage('Invalid email or password. Please verify your credentials and try again.');
-      } else {
-        setErrorMessage(msg || 'An error occurred during authentication.');
-      }
+      console.error('[TrackrJob Auth] Authentication error:', {
+        name: err?.name,
+        status: err?.status,
+        code: err?.code,
+        message: err?.message,
+      });
+      setErrorMessage(formatAuthError(err, mode));
     } finally {
       setLoading(false);
     }

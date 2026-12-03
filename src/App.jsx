@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { supabase } from './lib/supabase';
+import { supabase, initialAuthUrlState, consumeEarlyPasswordRecovery } from './lib/supabase';
 import Auth from './components/Auth';
 import KanbanBoard from './components/KanbanBoard';
 import MetricsBar from './components/MetricsBar';
@@ -51,7 +51,7 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
 
-    // Check for error parameters in URL (e.g. expired or invalid recovery link)
+    // Check for error parameters in URL (captured synchronously before Supabase mutates URL)
     const checkUrlAuthErrors = () => {
       if (typeof window === 'undefined') return false;
 
@@ -59,12 +59,13 @@ export default function App() {
       const searchStr = window.location.search ? window.location.search.substring(1) : '';
       const params = new URLSearchParams(hashStr || searchStr);
 
-      const error = params.get('error') || params.get('error_code');
-      const errorDescription = params.get('error_description');
+      const error = initialAuthUrlState.error || params.get('error') || params.get('error_code');
+      const errorDescription =
+        initialAuthUrlState.errorDescription || params.get('error_description');
 
       if (error || errorDescription) {
         let msg = 'The password reset link is invalid, expired, or has already been used. Please request a new one.';
-        
+
         if (error === 'otp_expired' || errorDescription?.toLowerCase().includes('expired')) {
           msg = 'Your password reset link has expired. For security reasons, recovery links are only valid for a limited time. Please request a new link.';
         } else if (errorDescription) {
@@ -87,23 +88,53 @@ export default function App() {
 
     const hasUrlError = checkUrlAuthErrors();
 
-    // Check if URL directly contains type=recovery
-    if (!hasUrlError && typeof window !== 'undefined') {
-      const hash = window.location.hash || '';
-      const search = window.location.search || '';
-      if (hash.includes('type=recovery') || search.includes('type=recovery')) {
-        if (import.meta.env.DEV) {
-          console.log('[TrackrJob Auth] Recovery token detected in URL hash/params.');
-        }
-        setIsRecoveryModalOpen(true);
+    // Detect recovery intent from either early auth event, captured URL state, or live URL
+    const earlyRecovery = consumeEarlyPasswordRecovery();
+    const hasRecoverySignal =
+      !hasUrlError &&
+      (earlyRecovery ||
+        initialAuthUrlState.isRecovery ||
+        (typeof window !== 'undefined' &&
+          ((window.location.hash || '').includes('type=recovery') ||
+            (window.location.search || '').includes('type=recovery'))));
+
+    if (hasRecoverySignal) {
+      if (import.meta.env.DEV) {
+        console.log('[TrackrJob Auth] Recovery flow detected on startup.');
       }
+      setIsRecoveryModalOpen(true);
     }
 
     async function initializeAuth() {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        // Support token_hash query param links if Supabase email template sends token_hash
+        if (!hasUrlError && initialAuthUrlState.tokenHash && initialAuthUrlState.type === 'recovery') {
+          const { data: verifyData, error: verifyErr } = await supabase.auth.verifyOtp({
+            token_hash: initialAuthUrlState.tokenHash,
+            type: 'recovery',
+          });
+          if (verifyErr) {
+            console.warn('[TrackrJob Auth] verifyOtp recovery error:', verifyErr);
+            if (mounted) {
+              setIsRecoveryModalOpen(false);
+              window.history.replaceState(null, '', window.location.pathname);
+              setAuthError('Your password reset link is invalid or has expired. Please request a new link.');
+              setAuthMode('reset');
+              showToast('Password reset link is invalid or expired.', 'error');
+            }
+            return;
+          }
+          if (mounted && verifyData?.session) {
+            setSession(verifyData.session);
+            setIsRecoveryModalOpen(true);
+            window.history.replaceState(null, '', window.location.pathname);
+            return;
+          }
+        }
+
+        const { data: { session: initialSession } } = await supabase.auth.getSession();
         if (mounted) {
-          setSession(session);
+          setSession(initialSession);
         }
       } catch (err) {
         console.error('[TrackrJob Auth] Error fetching initial session:', err);
@@ -133,7 +164,7 @@ export default function App() {
         setSession(null);
         setApplications([]);
         setResumes([]);
-      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         setSession(newSession);
       }
     });
@@ -343,15 +374,17 @@ export default function App() {
   };
 
   // Handle closing / cancelling recovery modal:
-  const handleCloseRecoveryModal = async () => {
+  const handleCloseRecoveryModal = async (redirectMode = 'signin') => {
     try {
       await supabase.auth.signOut();
     } catch (_) {}
     setSession(null);
     setIsRecoveryModalOpen(false);
     window.history.replaceState(null, '', window.location.pathname);
-    setAuthMode('signin');
-    showToast('Password reset cancelled. Please sign in or request a new link.', 'info');
+    setAuthMode(redirectMode === 'reset' ? 'reset' : 'signin');
+    if (redirectMode !== 'reset') {
+      showToast('Password reset cancelled. Please sign in or request a new link.', 'info');
+    }
   };
 
   // Close profile dropdown when clicking outside
@@ -387,7 +420,8 @@ export default function App() {
         )}
         <UpdatePasswordModal
           isOpen={true}
-          onClose={handleCloseRecoveryModal}
+          onClose={() => handleCloseRecoveryModal('signin')}
+          onRequestNewLink={() => handleCloseRecoveryModal('reset')}
           onSuccess={handlePasswordUpdateSuccess}
         />
       </div>
